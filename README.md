@@ -1,0 +1,112 @@
+# Audio Compilation Builder
+
+A private, browser-only utility that combines audio recordings into **Combined
+Shiurim.mp3**, with a spoken filename-derived announcement before each recording.
+Built with vanilla JavaScript, Kokoro.js and the patched FFmpeg WASM runtime from
+[Sync Audio Video](https://github.com/aribennett1/sync-audio-video).
+
+## Run
+
+Requires Node 22 and npm. Download static speech assets once, then build:
+
+```sh
+npm ci
+npm run assets
+npm run dev
+```
+
+Open the localhost URL printed by Vite. Use `npm run build` and `npm run preview`
+to test the deployed bundle. The asset download is about 419 MiB for both model
+backends, tokenizers and three review voices, plus about 32 MiB ONNX runtime and
+31 MiB FFmpeg. Production includes no CDN scripts or external inference requests.
+The browser downloads only the model precision it actually needs.
+
+## Use
+
+1. Add or drop MP3, WAV, M4A, AAC, OGG, FLAC or 3GP files directly into the queue.
+2. Drag the handles to rearrange, or focus a handle and use Up/Down. Touch handles
+   support dragging vertically. Playback and spoken announcement previews are
+   available per row.
+3. Click **Merge and Download**. Where available, select a destination before
+   processing begins. Otherwise the service worker streams a browser download after encoding.
+
+The source files stay untouched. Output is 44.1 kHz stereo MP3 at 128 kbps, with
+one final lossy encoding pass and no trimming, volume changes or artificial gaps.
+The queue and speech previews stay in memory for the current tab session. Closing
+or reloading the page clears the queue; local audio files are never cached.
+
+## Browser and disk requirements
+
+Use a current desktop Chromium browser for the native streaming save picker.
+OPFS and cross-origin isolation are required for export. The bundled service
+worker enables isolation on GitHub Pages; the first visit may reload once.
+Firefox and Safari behavior needs acceptance testing; this project does not
+claim all browser versions support large exports. Browser playback may reject a
+codec that FFmpeg can still export. An unavailable duration is displayed explicitly.
+
+Original recordings are mounted with WORKERFS. Lossless FLAC intermediates and
+final MP3 go directly to OPFS. Storage preflight budgets up to 635 MB per hour
+plus final output; FLAC usually needs less. Intermediate files are removed after
+success, failure or cancellation. Browser-download output is removed when its
+service-worker stream finishes or is cancelled. A crashed tab can leave orphaned OPFS data;
+clear this site's browser storage if needed. Independent tabs use unique paths.
+No multi-hour PCM arrays or large in-memory outputs are accumulated.
+
+The initial site shell and runtimes are cached, and models cache during first
+use. After a successful online generation/export, repeat processing can work
+offline unless the browser evicts required assets. GPU and WASM use different
+weights; switching backend offline requires that backend to have been cached.
+
+## Pronunciation
+
+`src/filename-parser.js` separates parsing and formatting. `src/pronunciation.js`
+contains a single-pass Unicode-aware dictionary, with longer phrases first and
+optional phonetic fields. Add a correction there, update its regression tests,
+and increment `PRONUNCIATION_VERSION` in `src/tts-config.js`.
+
+Known Hebrew phrases are transliterated. Unknown Hebrew is preserved and flagged;
+export stops explicitly rather than silently dropping it or claiming reliable
+arbitrary Hebrew pronunciation. Add known expressions to the dictionary without
+requiring a user-entered title.
+
+Michael at speed 1 is **provisional**. Open `voice-review.html` to generate and
+compare Michael, Adam and Heart against the supplied filename/terminology corpus.
+Human listening must approve names, rhythm and Yeshivish pronunciation. Successful
+synthesis alone is not acceptance. There is no voice picker in the main app.
+
+## Tests
+
+```sh
+npm test
+npm run build
+npm run preview -- --port 4173
+# In another terminal (local Chrome + native ffmpeg/ffprobe for test fixtures only):
+npm run test:browser
+```
+
+The browser test exercises real model inference, playable WAV preview, mixed MP3
+and M4A, reordered export, source-tone order in the decoded final MP3, output
+properties, cancellation, offline export, network privacy and OPFS cleanup.
+Native ffmpeg is only a QA fixture generator/analyzer, never an app dependency.
+See [source review](docs/RESEARCH.md) and [validation](docs/VALIDATION.md).
+
+## GitHub Pages
+
+`.github/workflows/deploy.yml` installs pinned packages, tests, provisions the
+fixed model revision, builds and deploys on pushes to main. Enable **Settings →
+Pages → Source: GitHub Actions**. Asset paths are relative, including the workers,
+so `/audio-merge/` works. Model binaries are downloaded during builds and excluded
+from Git; total deployment is under the 1 GB Pages site limit. Do not commit model
+weights. Their individual sizes exceed GitHub's ordinary file limits.
+
+`npm run assets` uses revision `1939ad2a8e416c0acfeecc08a694d14ef25f2231`.
+Kokoro.js 1.2.1 hardcodes an external voice URL; `vite.config.js` contains a guarded
+transform that redirects it locally and fails builds if that assumption changes.
+
+## Third-party notices
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). FFmpeg contains GPL/LGPL
+components; preserve attribution and corresponding source obligations when
+redistributing. Kokoro model weights and package use Apache-2.0. The embedded
+phonemizer includes eSpeak NG components under their own licenses. Textusound's
+app code is CC0; no dependency license is superseded by that dedication.

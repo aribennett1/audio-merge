@@ -1,0 +1,122 @@
+[
+  {
+    "voice": "am_michael",
+    "text": "Gemara. Halacha. Hilchos. Mussar. Hashkafa. Shiur. Parsha. Brachos. Mitzvos. Tefillah. Davening.",
+    "file": "am_michael/1.wav"
+  },
+  {
+    "voice": "am_michael",
+    "text": "Parshas Toldos. Mishnah Berurah and Chofetz Chaim.",
+    "file": "am_michael/2.wav"
+  },
+  {
+    "voice": "am_michael",
+    "text": "Rabbi Shay Schachter. Preparing for Shabbos.",
+    "file": "am_michael/3.wav"
+  },
+  {
+    "voice": "am_michael",
+    "text": "Rabbi Joey Habor. Emunah and Bitachon.",
+    "file": "am_michael/4.wav"
+  },
+  {
+    "voice": "am_michael",
+    "text": "Rabbi Pinchas Bonder. Kiddush Levana, last 25 minutes.",
+    "file": "am_michael/5.wav"
+  },
+  {
+    "voice": "am_michael",
+    "text": "Rabbi Reuven Feinstein. Shnayim Yomi Event.",
+    "file": "am_michael/6.wav"
+  },
+  {
+    "voice": "am_michael",
+    "text": "Shnayim Mikra V'Echad Targum. Shehecheyanu. Tefillas Haderech.",
+    "file": "am_michael/7.wav"
+  },
+  {
+    "voice": "am_michael",
+    "text": "Yom Tov. Chanukah. Pesach. Sukkos. Shavuos. Rosh Chodesh.",
+    "file": "am_michael/8.wav"
+  },
+  {
+    "voice": "am_adam",
+    "text": "Gemara. Halacha. Hilchos. Mussar. Hashkafa. Shiur. Parsha. Brachos. Mitzvos. Tefillah. Davening.",
+    "file": "am_adam/1.wav"
+  },
+  {
+    "voice": "am_adam",
+    "text": "Parshas Toldos. Mishnah Berurah and Chofetz Chaim.",
+    "file": "am_adam/2.wav"
+  },
+  {
+    "voice": "am_adam",
+    "text": "Rabbi Shay Schachter. Preparing for Shabbos.",
+    "file": "am_adam/3.wav"
+  },
+  {
+    "voice": "am_adam",
+    "text": "Rabbi Joey Habor. Emunah and Bitachon.",
+    "file": "am_adam/4.wav"
+  },
+  {
+    "voice": "am_adam",
+    "text": "Rabbi Pinchas Bonder. Kiddush Levana, last 25 minutes.",
+    "file": "am_adam/5.wav"
+  },
+  {
+    "voice": "am_adam",
+    "text": "Rabbi Reuven Feinstein. Shnayim Yomi Event.",
+    "file": "am_adam/6.wav"
+  },
+  {
+    "voice": "am_adam",
+    "text": "Shnayim Mikra V'Echad Targum. Shehecheyanu. Tefillas Haderech.",
+    "file": "am_adam/7.wav"
+  },
+  {
+    "voice": "am_adam",
+    "text": "Yom Tov. Chanukah. Pesach. Sukkos. Shavuos. Rosh Chodesh.",
+    "file": "am_adam/8.wav"
+  },
+  {
+    "voice": "af_heart",
+    "text": "Gemara. Halacha. Hilchos. Mussar. Hashkafa. Shiur. Parsha. Brachos. Mitzvos. Tefillah. Davening.",
+    "file": "af_heart/1.wav"
+  },
+  {
+    "voice": "af_heart",
+    "text": "Parshas Toldos. Mishnah Berurah and Chofetz Chaim.",
+    "file": "af_heart/2.wav"
+  },
+  {
+    "voice": "af_heart",
+    "text": "Rabbi Shay Schachter. Preparing for Shabbos.",
+    "file": "af_heart/3.wav"
+  },
+  {
+    "voice": "af_heart",
+    "text": "Rabbi Joey Habor. Emunah and Bitachon.",
+    "file": "af_heart/4.wav"
+  },
+  {
+    "voice": "af_heart",
+    "text": "Rabbi Pinchas Bonder. Kiddush Levana, last 25 minutes.",
+    "file": "af_heart/5.wav"
+  },
+  {
+    "voice": "af_heart",
+    "text": "Rabbi Reuven Feinstein. Shnayim Yomi Event.",
+    "file": "af_heart/6.wav"
+  },
+  {
+    "voice": "af_heart",
+    "text": "Shnayim Mikra V'Echad Targum. Shehecheyanu. Tefillas Haderech.",
+    "file": "af_heart/7.wav"
+  },
+  {
+    "voice": "af_heart",
+    "text": "Yom Tov. Chanukah. Pesach. Sukkos. Shavuos. Rosh Chodesh.",
+    "file": "af_heart/8.wav"
+  }
+]

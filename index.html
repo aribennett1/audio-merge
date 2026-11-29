@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Combine shiur recordings with automatically spoken titles. Private, local audio processing in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; media-src 'self' blob:; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<title>Audio Compilation Builder</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">♫</span> Audio Compilation Builder</a><span class="local-label">LOCAL MEDIA UTILITY</span></header>
+<main>
+<section class="intro"><div><p class="eyebrow">YOUR RECORDINGS. ONE COMPILATION.</p><h1>Bring your shiurim together.</h1><p>Every recording, introduced by name. Ready to listen.</p></div><button id="add" class="primary">＋ Add Audio Files</button><input id="files" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,.3gp" multiple hidden></section>
+<section class="queue-panel" aria-labelledby="queue-heading">
+<div class="queue-header"><h2 id="queue-heading">Audio queue <span id="count" class="badge">0</span></h2><button id="clear" class="quiet" disabled>Clear queue</button></div>
+<div id="queue" tabindex="0" aria-label="Audio queue. Drop files here."><div class="empty"><span class="empty-icon" aria-hidden="true">♫</span><h3>Your next compilation starts here</h3><p>Drop audio files into this queue, or choose Add Audio Files.</p><small>MP3 · WAV · M4A · AAC · OGG · FLAC · 3GP</small></div></div>
+<div class="queue-footer"><p id="summary">0 recordings <span>·</span> 0:00 total</p><span class="queue-hint">Drag to arrange · plays in queue order</span></div>
+</section>
+<div class="export-bar"><div><strong>One MP3. Automatically introduced.</strong><p>Spoken title → recording, in the order above.</p></div><button id="merge" class="primary" disabled>Merge and Download <span aria-hidden="true">↓</span></button></div>
+<section id="processing" hidden aria-label="Processing"><div class="progress-heading"><p id="status" role="status" aria-live="polite"></p><button id="cancel" class="quiet">Cancel</button></div><progress id="progress"></progress></section>
+<p id="notice" role="status" aria-live="polite"></p>
+<audio id="player" controls hidden></audio>
+<footer><span class="privacy-icon" aria-hidden="true">▣</span><p><strong>Your audio stays on this device.</strong> Speech and merging run entirely in your browser.<br><span>The speech model downloads on first use. MP3 · 128 kbps · Stereo</span></p></footer>
+</main>
+<script type="module" src="./src/app.js"></script>
+</body></html>

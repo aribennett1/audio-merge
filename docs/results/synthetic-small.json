@@ -1,0 +1,42 @@
+{
+  "browser": "158.0.8127.37",
+  "platform": "darwin",
+  "arch": "arm64",
+  "summary": "3 recordings \u00b7 30:00 total",
+  "sourceCount": 3,
+  "totalSeconds": 40.183,
+  "peakOPFSBytes": 71194739,
+  "peakMainThreadHeapBytes": 4119607,
+  "peakTotalBrowserMemory": "not measurable by this harness",
+  "outputSeconds": 1806.450023,
+  "outputBytes": 28904429,
+  "stages": [
+    {
+      "seconds": 2.022,
+      "message": "Loading speech model \u2014 onnx/model_quantized.onnx"
+    },
+    {
+      "seconds": 10.033,
+      "message": "Generating announcement"
+    },
+    {
+      "seconds": 26.036,
+      "message": "Processing recordings \u2014 1 of 3 (recording)"
+    },
+    {
+      "seconds": 28.037,
+      "message": "Processing recordings \u2014 3 of 3 (recording)"
+    },
+    {
+      "seconds": 30.041,
+      "message": "Encoding combined MP3"
+    },
+    {
+      "seconds": 40.04,
+      "message": "Saving file"
+    }
+  ],
+  "externalRequests": [],
+  "fixture": "synthetic repeated Kokoro speech, 3 x 10 minutes",
+  "timingCaveat": "Voice sample generation and other QA browser activity were running concurrently."
+}

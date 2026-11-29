@@ -1,0 +1,15 @@
+{
+  "browser": "158.0.8127.37",
+  "elapsedSeconds": 43.418,
+  "previewDuration": 3.1,
+  "outputDuration": 10.945147,
+  "bytes": 176004,
+  "toneStarts": {
+    "440": 8.7,
+    "880": 2.9
+  },
+  "networkRequests": 45,
+  "externalRequests": [],
+  "errors": [],
+  "offlineExport": true
+}
