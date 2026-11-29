@@ -16,7 +16,7 @@ function addSample(voice, text, url, downloadName) {
  let section = sections.get(voice);
  if(!section) {
   section=document.createElement('section');section.className='queue-panel review-group';
-  const h=document.createElement('h2');h.textContent=voice;h.className='queue-header';section.append(h);
+  const h=document.createElement('h2');h.textContent=({am_michael:'Michael',am_adam:'Adam · selected default',af_heart:'Heart'})[voice];h.className='queue-header';section.append(h);
   document.getElementById('samples').append(section);sections.set(voice,section);
  }
  const row=document.createElement('div');row.className='review-sample';
@@ -29,7 +29,7 @@ try {
  const response=await fetch(new URL('review-samples/manifest.json',new URL(import.meta.env.BASE_URL,document.baseURI)));
  if(response.ok) {
   for(const sample of await response.json()) addSample(sample.voice,sample.text,new URL(`review-samples/${sample.file}`,new URL(import.meta.env.BASE_URL,document.baseURI)).href,`${sample.voice}-${sample.file.split('/').pop()}`);
-  status.textContent='24 locally generated samples are ready to play. Compare names, Torah terms and rhythm. Michael is provisional until listening approval.';
+  status.textContent='24 locally generated samples are ready to play. Compare names, Torah terms and rhythm. Adam is the selected default voice.';
   generate.textContent='Regenerate samples locally';
  }
 } catch { /* Local generation remains available without prepared samples. */ }

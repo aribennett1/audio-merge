@@ -36,13 +36,22 @@ export class ExportPipeline {
       progress('Loading audio processor');
       const base = new URL(import.meta.env.BASE_URL, document.baseURI);
       await loadScript(new URL('ffmpeg/ffmpeg.js', base).href); check();
-      const ff = this.ff = new globalThis.FFmpegWASM.FFmpeg();
       let lastLogs = [];
-      ff.on('log', ({ message }) => { lastLogs.push(message); if (lastLogs.length > 8) lastLogs.shift(); });
-      await ff.load({ coreURL: new URL('ffmpeg/ffmpeg-core.js', base).href, wasmURL: new URL('ffmpeg/ffmpeg-core.wasm', base).href }); check();
+      const loadProcessor = async () => {
+        check();
+        const instance = this.ff = new globalThis.FFmpegWASM.FFmpeg();
+        lastLogs = [];
+        instance.on('log', ({ message }) => { lastLogs.push(message); if (lastLogs.length > 8) lastLogs.shift(); });
+        await instance.load({ coreURL: new URL('ffmpeg/ffmpeg-core.js', base).href, wasmURL: new URL('ffmpeg/ffmpeg-core.wasm', base).href });
+        check(); return instance;
+      };
+      let ff = await loadProcessor();
       const exec = async args => {
         check();
-        const code = await ff.exec(args); check();
+        let code;
+        try { code = await ff.exec(args); }
+        catch (error) { throw new Error(`Audio processing failed: ${error?.message || String(error)}. ${lastLogs.slice(-3).join(' ')}`); }
+        check();
         if (code !== 0) throw new Error(`Audio processing failed (${code}). ${lastLogs.slice(-3).join(' ')}`);
       };
       // FLAC keeps each normalization lossless. Only one input is mounted at a time.
@@ -50,6 +59,9 @@ export class ExportPipeline {
       const sequence = buildExportSequence(items, introductions);
       for (let i = 0; i < sequence.length; i++) {
         check();
+        // FFmpeg retains native allocations across exec() calls. Recycle its
+        // worker per recording so a long queue cannot grow the WASM heap forever.
+        if (i > 0 && i % 2 === 0) { ff.terminate(); ff = await loadProcessor(); }
         const segment = sequence[i];
         progress(`Processing recordings — ${Math.floor(i / 2) + 1} of ${items.length} (${segment.kind})`);
         await ff.createDir('/input');
@@ -60,7 +72,8 @@ export class ExportPipeline {
         await exec(['-y', '-xerror', '-i', `/input/${input.name}`, '-map', '0:a:0', '-vn', '-ar', '44100', '-ac', '2', '-c:a', 'flac', '-sample_fmt', 's16', `__opfs__/${output}`]);
         await ff.unmount('/input'); await ff.deleteDir('/input'); await ff.deleteFile(output);
       }
-      check(); progress('Encoding combined MP3');
+      check(); ff.terminate(); ff = await loadProcessor();
+      progress('Encoding combined MP3');
       const files = [];
       for (const filename of staged) files.push(await (await root.getFileHandle(filename)).getFile());
       await ff.createDir('/segments');
@@ -91,6 +104,8 @@ export class ExportPipeline {
         downloadOwned = output;
       }
       return { bytes: file.size, saved: !!saveHandle };
+    } catch (error) {
+      throw error instanceof Error ? error : new Error(String(error));
     } finally {
       this.ff?.terminate(); this.ff = null;
       if (writable) await writable.abort().catch(() => {});

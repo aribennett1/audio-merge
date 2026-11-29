@@ -24,7 +24,8 @@ to 44.1 kHz stereo 16-bit FLAC. The patched core writes each FLAC directly to OP
 The application remounts the resulting disk File snapshots, passes a generated
 concat manifest to FFmpeg, and performs one final 128 kbps libmp3lame encoding pass
 straight to OPFS. No full source arrayBuffers, decoded recordings, or large
-MEMFS output. JavaScript keeps only short introductions and file references.
+MEMFS output. FFmpeg workers are recycled after each recording and again before
+the final encode, bounding native allocations retained across repeated exec calls. JavaScript keeps only short introductions and file references.
 The native save picker receives streamed chunks. Browser downloads use a
 service-worker response backed by an OPFS file stream; the service worker deletes
 that output only after the response has been consumed or cancelled. This avoids
@@ -51,7 +52,7 @@ first use. Browser eviction or insufficient quota can prevent offline operation.
 
 ## Pronunciation acceptance
 
-`am_michael` at speed 1 is provisional. Semantic Ashkenazi substitutions and known
+`am_adam` at speed 1 was selected by the user after listening review on 2026-11-28. Semantic Ashkenazi substitutions and known
 Hebrew phrases are deterministic. No guessed phonetic name overrides are shipped.
 Open `voice-review.html` to generate the full corpus with Michael, Adam and Heart.
 Human listening and selection are required before calling pronunciation accepted.

@@ -5,6 +5,7 @@ import { ExportPipeline } from './export-pipeline.js';
 const $ = id => document.getElementById(id);
 const queue = $('queue'), player = $('player'), speech = new SpeechClient(), pipeline = new ExportPipeline();
 const empty = queue.firstElementChild.cloneNode(true);
+let initializing = !crossOriginIsolated;
 let items = [], busy = false, cancelled = false, dragged = null, playbackURL = null, playing = null, probeJobs = [], probing = 0;
 function notice(message, error = false) { $('notice').textContent = message; $('notice').classList.toggle('error', error); }
 function progress(message, value) {
@@ -70,13 +71,13 @@ function render() {
   const summary = queueSummary(items);
   $('count').textContent = summary.count;
   $('summary').textContent = `${summary.count} recording${summary.count === 1 ? '' : 's'} · ${formatDuration(summary.duration)} total${summary.unknown ? ` · ${summary.unknown} duration${summary.unknown === 1 ? '' : 's'} pending or unavailable` : ''}`;
-  $('add').disabled = busy; $('clear').disabled = busy || !items.length;
-  $('merge').disabled = busy || !items.length || items.some(i => i.pending);
+  $('add').disabled = busy || initializing; $('clear').disabled = busy || !items.length;
+  $('merge').disabled = busy || initializing || !crossOriginIsolated || !items.length || items.some(i => i.pending);
   if (focus) [...queue.querySelectorAll('button')].find(el => el.dataset.focus === focus)?.focus();
 }
 async function playRecording(item) {
   if (playing === item.id) {
-    if (player.paused) await player.play().catch(e => notice(e.message, true)); else player.pause();
+    if (player.paused) await player.play().catch(e => notice((e?.message || String(e)), true)); else player.pause();
   } else {
     stopPlayback(); playing = item.id; playbackURL = URL.createObjectURL(item.file); player.src = playbackURL; player.hidden = false;
     await player.play().catch(() => notice('This recording cannot be previewed by your browser. Export will validate it with FFmpeg.', true));
@@ -95,7 +96,7 @@ function pumpMetadata() {
   }
 }
 function addFiles(files) {
-  if (busy) return;
+  if (busy || initializing) return;
   let rejected = 0;
   for (const file of files) {
     if (!supportedAudio(file) || !file.size) { rejected++; continue; }
@@ -121,7 +122,7 @@ async function previewAnnouncement(item) {
     if (cancelled) return;
     playbackURL = URL.createObjectURL(wav); player.src = playbackURL; player.hidden = false;
     await player.play();
-  } catch (e) { notice(e.name === 'AbortError' ? 'Preview cancelled.' : e.message, e.name !== 'AbortError'); }
+  } catch (e) { notice(e?.name === 'AbortError' ? 'Preview cancelled.' : (e?.message || String(e)), e?.name !== 'AbortError'); }
   finally { speech.dispose(); setBusy(false); }
 }
 $('cancel').onclick = () => { cancelled = true; $('cancel').disabled = true; progress('Cancelling and cleaning up'); speech.dispose(); pipeline.cancel(); };
@@ -149,17 +150,36 @@ $('merge').onclick = async () => {
     speech.dispose();
     const result = await pipeline.run(snapshot, intros, saveHandle, progress);
     notice(`${result.saved ? 'Saved' : 'Download started for'} Combined Shiurim.mp3 · ${(result.bytes / 1024 / 1024).toFixed(1)} MB`);
-  } catch (e) { notice(cancelled || e.name === 'AbortError' ? 'Export cancelled. Your queue is ready to try again.' : `Export failed: ${e.message}`, !(cancelled || e.name === 'AbortError')); }
+  } catch (e) { notice(cancelled || e?.name === 'AbortError' ? 'Export cancelled. Your queue is ready to try again.' : `Export failed: ${(e?.message || String(e))}`, !(cancelled || e?.name === 'AbortError')); }
   finally { speech.dispose(); setBusy(false); }
 };
 window.addEventListener('pagehide', () => { speech.dispose(); pipeline.cancel(); stopPlayback(); });
 render();
+if (initializing) notice('Preparing local audio tools. The page may reload once before files can be added.');
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register(new URL('sw.js', new URL(import.meta.env.BASE_URL, document.baseURI))).then(() => {
-    if (!crossOriginIsolated && !navigator.serviceWorker.controller) {
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!sessionStorage.getItem('isolation-reload')) { sessionStorage.setItem('isolation-reload', '1'); location.reload(); }
-      }, { once: true });
-    }
-  }).catch(() => notice('Offline caching is unavailable in this browser.'));
+  navigator.serviceWorker.register(new URL('sw.js', new URL(import.meta.env.BASE_URL, document.baseURI))).then(registration => {
+    if (!initializing) return;
+    const reload = () => {
+      if (!sessionStorage.getItem('isolation-reload')) {
+        sessionStorage.setItem('isolation-reload', '1'); location.reload();
+      } else {
+        initializing = false;
+        notice('Audio isolation could not be enabled. Reload the page or try a current desktop browser.', true); render();
+      }
+    };
+    if (navigator.serviceWorker.controller) reload();
+    else navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
+    const installing = registration.installing;
+    installing?.addEventListener('statechange', () => {
+      if (installing.state === 'redundant' && !navigator.serviceWorker.controller) {
+        initializing = false; notice('Local audio tools could not be cached. Reload while online to try again.', true); render();
+      }
+    });
+  }).catch(() => {
+    initializing = false; notice('Offline caching is unavailable in this browser.', !crossOriginIsolated); render();
+  });
+} else {
+  initializing = false;
+  if (!crossOriginIsolated) notice('This browser cannot enable local audio processing. Try a current desktop browser.', true);
+  render();
 }

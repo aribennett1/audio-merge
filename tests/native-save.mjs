@@ -14,6 +14,7 @@ try {
   };
  });
  await page.goto('http://localhost:4173/');
+ await page.waitForFunction(()=>!document.querySelector('#add').disabled,null,{timeout:120000});
  await page.locator('#files').setInputFiles('/tmp/audio-compilation-qa/Weekly Mussar Vaad - Part 4.m4a');
  await page.waitForFunction(()=>!document.querySelector('#merge').disabled);
  await page.locator('#merge').click();

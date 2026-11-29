@@ -5,17 +5,19 @@ const browser=await chromium.launch({executablePath:'/Applications/Google Chrome
 try{
  const page=await browser.newPage();
  await page.addInitScript(()=>{
-  window.spokenInputs=[];
+  window.spokenInputs=[];window.spokenVoices=[];
   const NativeWorker=window.Worker;
-  window.Worker=class extends NativeWorker{postMessage(data,...args){if(data.text)window.spokenInputs.push(data.text);return super.postMessage(data,...args);}};
+  window.Worker=class extends NativeWorker{postMessage(data,...args){if(data.text){window.spokenInputs.push(data.text);window.spokenVoices.push(data.voice);}return super.postMessage(data,...args);}};
  });
  await page.goto(process.env.APP_URL||'http://localhost:4173/');
- await page.locator('#files').setInputFiles({name:'Rabbi Reuven Feinstein - Shnayim Yomi Event - 10.13.26.mp3',mimeType:'audio/mpeg',buffer:await readFile('/tmp/audio-compilation-qa/Preparing for Shabbos - Rabbi Shay Schachter.mp3')});
+ await page.waitForFunction(()=>!document.querySelector('#add').disabled,null,{timeout:120000});
+ await page.locator('#files').setInputFiles({name:"R' Fischel Schachter - Parshas Vayishlach- Ohr HaChaim - White Friday - 11-26-26.mp3",mimeType:'audio/mpeg',buffer:await readFile('/tmp/audio-compilation-qa/Preparing for Shabbos - Rabbi Shay Schachter.mp3')});
  await page.waitForFunction(()=>!document.querySelector('#merge').disabled);
- assert.equal(await page.locator('.announcement').innerText(),'Rabbi Reuven Feinstein. Shnayim Yomi Event.');
+ assert.equal(await page.locator('.announcement').innerText(),'Rabbi Fischel Schachter. Parshas Vayishlach. Ohr HaChaim. White Friday.');
  await page.getByRole('button',{name:'Preview spoken announcement',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#processing').hidden,null,{timeout:180000});
- assert.deepEqual(await page.evaluate(()=>window.spokenInputs),['Rabbi Reuven Feinstein. Shnayim Yomi Event.']);
+ assert.deepEqual(await page.evaluate(()=>window.spokenInputs),['Rabbi Fischel Schachter. Parshas Vayishlach. Ohr HaChaim. White Friday.']);
+ assert.deepEqual(await page.evaluate(()=>window.spokenVoices),['am_adam']);
  assert.equal(await page.locator('#notice.error').count(),0,await page.locator('#notice').innerText());
  assert.ok(await page.locator('#player').evaluate(a=>a.duration>0));
  await page.goto(new URL('voice-review.html',process.env.APP_URL||'http://localhost:4173/').href);

@@ -11,6 +11,6 @@ Vanilla JavaScript + Vite; no UI framework. Read README.md and docs/RESEARCH.md.
 - Keep source repositories read-only; provenance is in docs/RESEARCH.md.
 - Request a save destination before the first await in a click handler.
 - Cancellation must terminate workers, clean owned OPFS paths and preserve queue.
-- Default voice remains provisional until human listening review is recorded.
+- Default voice is am_adam, selected by user listening review on 2026-11-28.
 - Tests: npm test, npm run build, served production browser QA when changing pipeline.
 - Assets: npm run assets. Do not commit model weights, dist or node_modules.

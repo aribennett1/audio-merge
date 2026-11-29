@@ -4,7 +4,7 @@ This file distinguishes verified checks from acceptance work still pending.
 
 ## Automated checks
 
-- Node regression suite: 14 tests passing, including all six PRD filename
+- Node regression suite: 15 tests passing, including all six PRD filename
   examples, semantic Torah corpus, Unicode phrase precedence/nonrecursive
   substitution, Hebrew unknown preservation, number/date cleanup, queue movement,
   source duration totals, cache keys and export ordering.
@@ -13,26 +13,27 @@ This file distinguishes verified checks from acceptance work still pending.
 - npm dependency audit after Vite, Playwright and sharp updates: zero findings.
 - Desktop queue layout inspected from a real Chrome production-build screenshot.
 
-Date regression browser check: a filename ending in `10.13.26` sends exactly
-`Rabbi Reuven Feinstein. Shnayim Yomi Event.` to the real Kokoro worker, with
-playable audio. Short years, slash/compact dates and written dates are covered
+The exact reported filename `R' Fischel Schachter - Parshas Vayishlach- Ohr HaChaim - White Friday - 11-26-26` is now tested both with and without an extension. A real browser check verifies that the worker receives `Rabbi Fischel Schachter. Parshas Vayishlach. Ohr HaChaim. White Friday.` with voice `am_adam`, and produces playable audio. Short years, slash/compact dates and written dates are covered
 by regression tests, including leap-year validation and number preservation.
 
 ## Real production-build browser integration
 
-Chrome 158.0.8127.37, macOS 15.6.1, arm64. See results/browser-wasm.json.
+Chrome 158.0.8127.37, macOS 15.6.1, arm64. Selected-voice result: results/browser-adam.json; earlier Michael baseline: results/browser-wasm.json.
 
-- Actual local q8 WASM Kokoro synthesis produces playable WAV (3.1 seconds for
-  the first preview). Preview audio is reused during export.
+- Actual local q8 WASM Kokoro synthesis produces playable WAV (2.825 seconds for
+  the Adam preview). Preview audio is reused during export.
 - Mixed MP3 and M4A inputs export as 44.1 kHz stereo 128 kbps MP3. Final duration
-  10.945147 seconds for four seconds of source and both introductions.
-- Decoded final output contains the reordered 880 Hz fixture at 2.9 seconds and
-  440 Hz fixture at 8.7 seconds (half-second analysis windows). Both follow speech.
+  10.345556 seconds for four seconds of source and both introductions.
+- Decoded final output contains the reordered 880 Hz fixture at 2.6 seconds and
+  440 Hz fixture at 8.1 seconds (half-second analysis windows). Both follow speech.
 - Keyboard and real HTML drag reordering pass; unsupported drops are reported.
 - Cancellation preserves both queue entries, retry succeeds, OPFS is cleaned.
 - A second export completes offline; the production shell reopens offline.
 - A corrupt MP3 fails explicitly, preserves its queue row and removes intermediates.
 - Network trace: all same-origin GETs, zero external requests, zero page errors.
+- A plain static-host test verifies cross-origin isolation is established before
+  files can be added, with exactly one setup reload and no lost queue.
+- An injected FFmpeg worker crash rejects outstanding work instead of hanging.
 - Byte-exact 32 MiB service-worker streaming download passes and deletes OPFS output.
 - Real advertised WebGPU stalled on this headless setup. The 90-second watchdog
   terminated its worker, then WASM completed synthesis/export with no external
@@ -47,7 +48,12 @@ The small 3-file / 30-minute repeated-speech test passed: 40.183 seconds total,
 runtime workers and must not be described as total browser memory. See
 results/synthetic-small.json. The run overlapped other browser QA, so its elapsed
 time is not an isolated performance measurement. These results do not constitute
-natural shiur or pronunciation acceptance. Larger stress results follow below.
+natural shiur or pronunciation acceptance. The 10-file / 5-hour synthetic speech test passed in 158.412 seconds on Apple M4,
+16 GiB RAM, Chrome 158. Peak sampled OPFS: 752,091,847 bytes. Output:
+288,346,323 bytes, 18,021.575057 seconds. Peak aggregate browser-process RSS was
+1,428,766,720 bytes; shared pages can be counted more than once, and two-second
+sampling can miss peaks. See results/synthetic-typical.json. Both this and the
+small stress case have zero external requests and complete streamed downloads.
 
 ## Required acceptance matrix
 
@@ -70,8 +76,8 @@ stored in public/review-samples and ready for direct playback in voice-review.ht
 The full supplied names/terminology corpus is represented. No human acceptance
 has been inferred from successful generation.
 
-Pending: choose default voice from voice-review.html, verify all four rabbinic
-names and the Torah terminology corpus, and approve initial pronunciation rules.
+User selected Adam after listening review on 2026-11-28. Detailed acceptance of
+all four rabbinic names and the Torah terminology corpus remains open.
 No unlistened phonetic respellings are labeled validated.
 
 Native save branch verified with a local OPFS writable test double, including

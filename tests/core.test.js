@@ -71,3 +71,11 @@ test('date cleanup preserves invalid dates and meaningful numbers and references
  assert.equal(announce('Mussar - 2024-02-29.mp3'),'Mussar.');
  assert.equal(announce('Mussar - 2025-02-29.mp3'),'Mussar. 2025-02-29.');
 });
+test('reported Fischel Schachter filename excludes 11-26-26 from speech', () => {
+ const filename="R' Fischel Schachter - Parshas Vayishlach- Ohr HaChaim - White Friday - 11-26-26";
+ const expected='Rabbi Fischel Schachter. Parshas Vayishlach. Ohr HaChaim. White Friday.';
+ for (const name of [filename,filename+'.mp3']) {
+  assert.equal(announcementDetails(name).text,expected);
+  assert.equal(announcementDetails(name).spoken,expected);
+ }
+});

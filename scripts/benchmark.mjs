@@ -19,6 +19,7 @@ await page.locator('#files').setInputFiles(paths);
 await page.waitForFunction(()=>!document.querySelector('#merge').disabled,null,{timeout:60000});
 const summary=await page.locator('#summary').innerText();
 console.log(summary);
+page.on('pageerror',error=>{console.log('BROWSER ERROR',error.message);failRun(error);});
 const start=Date.now();
 let failRun;const failure=new Promise((_,reject)=>{failRun=reject;});
 const sample=async()=>{

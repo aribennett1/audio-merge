@@ -6,7 +6,7 @@ export function parseFilename(filename) {
     .replace(/(?:[ _-]+(?:download(?:ed)?|\d{2,3}kbps))$/i, '');
   text = stripRecordingDates(text)
     .replace(/\(\s*\)|\[\s*\]/g, '').replace(/_/g, ' ').replace(/\s+/g, ' ')
-    .replace(/\s*[–—]\s*/g, ' - ').replace(/(?:\s+-){2,}\s+/g, ' - ').replace(/^[\s-]+|[\s-]+$/g, '').trim();
+    .replace(/\s*[–—]\s*/g, ' - ').replace(/\s+-\s*|-\s+/g, ' - ').replace(/(?:\s+-){2,}\s+/g, ' - ').replace(/^[\s-]+|[\s-]+$/g, '').trim();
   const pieces = text.split(/\s+-\s+/).map(s => s.trim()).filter(Boolean);
   // A speaker prefix is recognized only at the start of a separated component.
   const index = pieces.findIndex(p => /^(?:Rabbi\s+|R['’]\s*)[\p{L}]/iu.test(p)

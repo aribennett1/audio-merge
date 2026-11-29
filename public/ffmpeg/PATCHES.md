@@ -45,3 +45,11 @@ For a from-source rebuild instead of post-build patching:
 - **Chrome / Edge**: recommended for large exports (OPFS + save picker).
 - **Firefox**: call `navigator.storage.persist()` before large writes; may prompt for storage permission.
 - **Safari**: OPFS large writes can fail; app falls back to desktop `ffmpeg` commands when streaming export is unavailable.
+
+## Wrapper crash propagation
+
+Audio Compilation Builder additionally patches the 0.12.10 wrapper so uncaught
+worker `error` events reject outstanding calls and terminate the worker. Stock
+wrapper calls could otherwise wait forever following a worker crash. Reapply
+with `node scripts/patch-ffmpeg-errors.cjs` after replacing ffmpeg.js. The patch
+fails explicitly if its source anchor changes.

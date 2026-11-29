@@ -19,6 +19,7 @@ try {
  await page.goto(appURL.href);
  await page.waitForFunction(() => !!document.querySelector('#add'));
  await page.screenshot({path:`${out}/empty.png`,fullPage:true});
+ await page.waitForFunction(()=>!document.querySelector('#add').disabled,null,{timeout:120000});
  await page.locator('#files').setInputFiles([`${out}/Preparing for Shabbos - Rabbi Shay Schachter.mp3`,`${out}/Weekly Mussar Vaad - Part 4.m4a`]);
  await page.waitForFunction(() => !document.querySelector('#merge').disabled);
  assert.match(await page.locator('#summary').innerText(),/2 recordings/);

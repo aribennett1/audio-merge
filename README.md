@@ -50,7 +50,9 @@ plus final output; FLAC usually needs less. Intermediate files are removed after
 success, failure or cancellation. Browser-download output is removed when its
 service-worker stream finishes or is cancelled. A crashed tab can leave orphaned OPFS data;
 clear this site's browser storage if needed. Independent tabs use unique paths.
-No multi-hour PCM arrays or large in-memory outputs are accumulated.
+No multi-hour PCM arrays or large in-memory outputs are accumulated. FFmpeg
+workers are recycled per recording to release allocations retained by repeated
+native processing calls.
 
 The initial site shell and runtimes are cached, and models cache during first
 use. After a successful online generation/export, repeat processing can work
@@ -69,7 +71,7 @@ export stops explicitly rather than silently dropping it or claiming reliable
 arbitrary Hebrew pronunciation. Add known expressions to the dictionary without
 requiring a user-entered title.
 
-Michael at speed 1 is **provisional**. Open `voice-review.html` to generate and
+Adam at speed 1 was selected by the user after listening review on November 28, 2026. Open `voice-review.html` to generate and
 compare Michael, Adam and Heart against the supplied filename/terminology corpus.
 Human listening must approve names, rhythm and Yeshivish pronunciation. Successful
 synthesis alone is not acceptance. There is no voice picker in the main app.

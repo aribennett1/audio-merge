@@ -1,0 +1,80 @@
+{
+  "browser": "158.0.8127.37",
+  "platform": "darwin",
+  "arch": "arm64",
+  "summary": "10 recordings \u00b7 5:00:00 total",
+  "sourceCount": 10,
+  "totalSeconds": 158.412,
+  "peakOPFSBytes": 752091847,
+  "peakMainThreadHeapBytes": 5076179,
+  "hardware": "Apple M4",
+  "physicalMemoryBytes": 17179869184,
+  "peakBrowserAggregateRSSBytes": 1428766720,
+  "memoryCaveat": "Aggregate process RSS may count shared pages more than once; two-second samples can miss peaks.",
+  "outputSeconds": 18021.575057,
+  "outputBytes": 288346323,
+  "stages": [
+    {
+      "seconds": 2.013,
+      "message": "Loading speech model \u2014 onnx/model_quantized.onnx"
+    },
+    {
+      "seconds": 4.011,
+      "message": "Generating announcement"
+    },
+    {
+      "seconds": 42.03,
+      "message": "Processing recordings \u2014 1 of 10 (recording)"
+    },
+    {
+      "seconds": 44.031,
+      "message": "Processing recordings \u2014 2 of 10 (recording)"
+    },
+    {
+      "seconds": 48.034,
+      "message": "Processing recordings \u2014 3 of 10 (recording)"
+    },
+    {
+      "seconds": 50.035,
+      "message": "Processing recordings \u2014 4 of 10 (recording)"
+    },
+    {
+      "seconds": 54.037,
+      "message": "Processing recordings \u2014 5 of 10 (recording)"
+    },
+    {
+      "seconds": 58.04,
+      "message": "Processing recordings \u2014 6 of 10 (recording)"
+    },
+    {
+      "seconds": 60.04,
+      "message": "Processing recordings \u2014 7 of 10 (recording)"
+    },
+    {
+      "seconds": 64.046,
+      "message": "Processing recordings \u2014 8 of 10 (recording)"
+    },
+    {
+      "seconds": 66.047,
+      "message": "Processing recordings \u2014 9 of 10 (announcement)"
+    },
+    {
+      "seconds": 68.047,
+      "message": "Processing recordings \u2014 9 of 10 (recording)"
+    },
+    {
+      "seconds": 70.045,
+      "message": "Processing recordings \u2014 10 of 10 (recording)"
+    },
+    {
+      "seconds": 74.05,
+      "message": "Encoding combined MP3"
+    },
+    {
+      "seconds": 158.095,
+      "message": "Saving file"
+    }
+  ],
+  "externalRequests": [],
+  "fixture": "synthetic repeated Kokoro speech, 10 x 30 minutes"
+}
