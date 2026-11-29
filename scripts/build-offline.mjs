@@ -13,8 +13,10 @@ const names = await walk('dist');
 const hash=createHash('sha256');
 for(const file of names) hash.update(await readFile(`dist/${file}`));
 const version=hash.digest('hex').slice(0,16);
+// Cache the small UI shell now; inference/media runtimes cache on first use.
+const precache=names.filter(n=>!n.startsWith('ffmpeg/')&&!n.startsWith('runtime/')&&!n.includes('tts-worker-')&&!n.endsWith('.wasm'));
 let sw=await readFile('public/sw.js','utf8');
 sw=sw.replace("'audio-compilation-v1'",`'audio-compilation-${version}'`)
- .replace('self.addEventListener(\'install\', event => { event.waitUntil(self.skipWaiting()); });',`self.addEventListener('install', event => { event.waitUntil((async () => { const cache = await caches.open(CACHE); await cache.addAll(${JSON.stringify(['./',...names.map(n=>'./'+n)])}); await self.skipWaiting(); })()); });`);
+ .replace('self.addEventListener(\'install\', event => { event.waitUntil(self.skipWaiting()); });',`self.addEventListener('install', event => { event.waitUntil((async () => { const cache = await caches.open(CACHE); await cache.addAll(${JSON.stringify(['./',...precache.map(n=>'./'+n)])}); await self.skipWaiting(); })()); });`);
 await writeFile('dist/sw.js',sw);
-console.log(`Offline shell: ${names.length} assets, version ${version}`);
+console.log(`Offline shell: ${precache.length} shell assets, version ${version}`);

@@ -12,7 +12,7 @@ when redistributing the application or its static runtime assets.
   https://github.com/microsoft/onnxruntime
 - **phonemizer / embedded eSpeak NG** — retain the package's bundled copyright and
   licensing. Phonemizer is Apache-2.0; eSpeak NG is GPL-3.0-or-later.
-  https://github.com/xenova/phonemizer and https://github.com/espeak-ng/espeak-ng
+  https://github.com/xenova/phonemizer.js and https://github.com/espeak-ng/espeak-ng
 - **FFmpeg WASM wrapper 0.12.10** — MIT; **FFmpeg core 0.12.6** contains GPL/LGPL
   components, including libmp3lame. Core source and build recipes:
   https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.6
@@ -20,7 +20,8 @@ when redistributing the application or its static runtime assets.
   FFmpeg upstream: https://ffmpeg.org/legal.html
   The exact runtime binaries and OPFS patches were copied from
   https://github.com/aribennett1/sync-audio-video/tree/a54cf2659321ef5be3c84588b25924ebe9720e12/vendor/ffmpeg
-  The patch is included as scripts/patch-ffmpeg-opfs.cjs with public/ffmpeg/PATCHES.md.
+  The patches are included as scripts/patch-ffmpeg-opfs.cjs and
+  scripts/patch-ffmpeg-errors.cjs, with public/ffmpeg/PATCHES.md.
   Supply corresponding upstream source/build recipes and these modifications
   under the applicable licenses with redistributed GPL binaries.
 - **Textusound** — application code CC0-1.0. Worker/backend/save architecture

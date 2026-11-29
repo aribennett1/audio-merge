@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { filenameToAnnouncement as announce, parseFilename, announcementDetails } from '../src/filename-parser.js';
-import { normalizePronunciation, containsHebrew } from '../src/pronunciation.js';
+import { normalizePronunciation, containsHebrew, phoneticInput } from '../src/pronunciation.js';
 import { moveItem, queueSummary, formatDuration, supportedAudio } from '../src/queue.js';
 import { announcementCacheKey } from '../src/tts-config.js';
-import { buildExportSequence } from '../src/export-pipeline.js';
+import { buildExportSequence, processingError } from '../src/export-pipeline.js';
 const examples = [
  ['Rabbi Reuven Feinstein - Shnayim Yomi Event - 2026-10-13.mp3','Rabbi Reuven Feinstein. Shnayim Yomi Event.'],
  ["R' Shay Schachter - Preparing for Shabbos.mp3",'Rabbi Shay Schachter. Preparing for Shabbos.'],
@@ -78,4 +78,18 @@ test('reported Fischel Schachter filename excludes 11-26-26 from speech', () => 
   assert.equal(announcementDetails(name).text,expected);
   assert.equal(announcementDetails(name).spoken,expected);
  }
+});
+
+test('quota failures provide an actionable error and cancellation retains its identity', () => {
+ assert.match(processingError("Audio processing failed: QuotaExceededError: No space available for this operation.").message,/Browser storage filled up/);
+ assert.match(processingError(new DOMException('Quota exceeded','QuotaExceededError')).message,/regular browser window/);
+ const cancelled=new DOMException('Cancelled','AbortError');assert.equal(processingError(cancelled),cancelled);
+ assert.equal(processingError('codec unavailable').message,'codec unavailable');
+});
+
+test('speech applies only phonetic overrides after semantic normalization', () => {
+ const rules=[{from:'Alias',to:'Canonical'},{from:'Canonical',to:'Unrelated'},{from:'Name',to:'Name',phonetic:'Naym'}];
+ const semantic=normalizePronunciation('Alias and Name',rules);
+ assert.equal(semantic,'Canonical and Name');
+ assert.equal(phoneticInput(semantic,rules),'Canonical and Naym');
 });

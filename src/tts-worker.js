@@ -26,7 +26,7 @@ async function load(device) {
   tts = await KokoroTTS.from_pretrained(MODEL_ID, {
     device, dtype: device === 'webgpu' ? 'fp32' : 'q8',
     progress_callback: p => {
-      if (p.status === 'progress' && p.total > 0) self.postMessage({ type: 'progress', message: `Loading speech model — ${p.file}`, progress: p.loaded / p.total });
+      if (p.status === 'progress' && p.total > 0) self.postMessage({ type: 'progress', message: p.file?.endsWith('.onnx') ? 'Downloading speech model' : 'Preparing speech files', progress: p.loaded / p.total });
     },
   });
   self.postMessage({ type: 'backend', device, stage: 'ready' });

@@ -1,0 +1,248 @@
+{
+  "profileMode": "isolated regular profile, disk-backed storage",
+  "storageBefore": {
+    "quota": 10793747968,
+    "usage": 56329728,
+    "usageDetails": {
+      "caches": 56329728
+    }
+  },
+  "browser": "158.0.8127.37",
+  "platform": "darwin",
+  "arch": "arm64",
+  "summary": "25 recordings \u00b7 15:00:00 total",
+  "sourceCount": 25,
+  "totalSeconds": 453.985,
+  "peakOPFSBytes": 2270644155,
+  "peakMainThreadHeapBytes": 7735263,
+  "hardware": "Apple M4",
+  "physicalMemoryBytes": 17179869184,
+  "peakBrowserAggregateRSSBytes": 1169178624,
+  "memoryCaveat": "Aggregate process RSS may count shared pages more than once; two-second samples can miss peaks.",
+  "outputSeconds": 54053.775102,
+  "outputBytes": 864861666,
+  "stages": [
+    {
+      "seconds": 2.092,
+      "message": "Loading speech model \u2014 onnx/model_quantized.onnx"
+    },
+    {
+      "seconds": 8.022,
+      "message": "Generating announcements \u2014 1 of 25"
+    },
+    {
+      "seconds": 12.049,
+      "message": "Generating announcements \u2014 2 of 25"
+    },
+    {
+      "seconds": 16.03,
+      "message": "Generating announcements \u2014 3 of 25"
+    },
+    {
+      "seconds": 20.039,
+      "message": "Generating announcements \u2014 4 of 25"
+    },
+    {
+      "seconds": 24.032,
+      "message": "Generating announcements \u2014 5 of 25"
+    },
+    {
+      "seconds": 30.03,
+      "message": "Generating announcements \u2014 6 of 25"
+    },
+    {
+      "seconds": 34.035,
+      "message": "Generating announcements \u2014 7 of 25"
+    },
+    {
+      "seconds": 38.045,
+      "message": "Generating announcements \u2014 8 of 25"
+    },
+    {
+      "seconds": 42.036,
+      "message": "Generating announcements \u2014 9 of 25"
+    },
+    {
+      "seconds": 46.039,
+      "message": "Generating announcements \u2014 10 of 25"
+    },
+    {
+      "seconds": 50.048,
+      "message": "Generating announcements \u2014 11 of 25"
+    },
+    {
+      "seconds": 54.043,
+      "message": "Generating announcements \u2014 12 of 25"
+    },
+    {
+      "seconds": 56.053,
+      "message": "Generating announcements \u2014 13 of 25"
+    },
+    {
+      "seconds": 60.056,
+      "message": "Generating announcements \u2014 14 of 25"
+    },
+    {
+      "seconds": 64.048,
+      "message": "Generating announcements \u2014 15 of 25"
+    },
+    {
+      "seconds": 68.05,
+      "message": "Generating announcements \u2014 16 of 25"
+    },
+    {
+      "seconds": 72.052,
+      "message": "Generating announcements \u2014 17 of 25"
+    },
+    {
+      "seconds": 76.054,
+      "message": "Generating announcements \u2014 18 of 25"
+    },
+    {
+      "seconds": 80.057,
+      "message": "Generating announcements \u2014 19 of 25"
+    },
+    {
+      "seconds": 82.056,
+      "message": "Generating announcements \u2014 20 of 25"
+    },
+    {
+      "seconds": 86.057,
+      "message": "Generating announcements \u2014 21 of 25"
+    },
+    {
+      "seconds": 90.062,
+      "message": "Generating announcements \u2014 22 of 25"
+    },
+    {
+      "seconds": 92.06,
+      "message": "Generating announcements \u2014 23 of 25"
+    },
+    {
+      "seconds": 96.062,
+      "message": "Generating announcements \u2014 24 of 25"
+    },
+    {
+      "seconds": 100.065,
+      "message": "Generating announcements \u2014 25 of 25"
+    },
+    {
+      "seconds": 104.065,
+      "message": "Processing recordings \u2014 1 of 25 (recording)"
+    },
+    {
+      "seconds": 108.066,
+      "message": "Processing recordings \u2014 2 of 25 (recording)"
+    },
+    {
+      "seconds": 110.068,
+      "message": "Processing recordings \u2014 3 of 25 (recording)"
+    },
+    {
+      "seconds": 114.074,
+      "message": "Processing recordings \u2014 4 of 25 (recording)"
+    },
+    {
+      "seconds": 118.071,
+      "message": "Processing recordings \u2014 5 of 25 (recording)"
+    },
+    {
+      "seconds": 122.084,
+      "message": "Processing recordings \u2014 6 of 25 (recording)"
+    },
+    {
+      "seconds": 126.078,
+      "message": "Processing recordings \u2014 7 of 25 (recording)"
+    },
+    {
+      "seconds": 130.077,
+      "message": "Processing recordings \u2014 8 of 25 (recording)"
+    },
+    {
+      "seconds": 134.079,
+      "message": "Processing recordings \u2014 9 of 25 (recording)"
+    },
+    {
+      "seconds": 138.082,
+      "message": "Processing recordings \u2014 10 of 25 (recording)"
+    },
+    {
+      "seconds": 142.093,
+      "message": "Processing recordings \u2014 11 of 25 (recording)"
+    },
+    {
+      "seconds": 146.085,
+      "message": "Processing recordings \u2014 12 of 25 (recording)"
+    },
+    {
+      "seconds": 150.095,
+      "message": "Processing recordings \u2014 13 of 25 (recording)"
+    },
+    {
+      "seconds": 154.088,
+      "message": "Processing recordings \u2014 14 of 25 (recording)"
+    },
+    {
+      "seconds": 158.091,
+      "message": "Processing recordings \u2014 15 of 25 (recording)"
+    },
+    {
+      "seconds": 162.099,
+      "message": "Processing recordings \u2014 16 of 25 (recording)"
+    },
+    {
+      "seconds": 166.095,
+      "message": "Processing recordings \u2014 17 of 25 (recording)"
+    },
+    {
+      "seconds": 170.097,
+      "message": "Processing recordings \u2014 18 of 25 (recording)"
+    },
+    {
+      "seconds": 174.1,
+      "message": "Processing recordings \u2014 19 of 25 (recording)"
+    },
+    {
+      "seconds": 178.102,
+      "message": "Processing recordings \u2014 20 of 25 (recording)"
+    },
+    {
+      "seconds": 180.104,
+      "message": "Processing recordings \u2014 21 of 25 (recording)"
+    },
+    {
+      "seconds": 184.106,
+      "message": "Processing recordings \u2014 22 of 25 (recording)"
+    },
+    {
+      "seconds": 188.113,
+      "message": "Processing recordings \u2014 23 of 25 (recording)"
+    },
+    {
+      "seconds": 192.11,
+      "message": "Processing recordings \u2014 24 of 25 (recording)"
+    },
+    {
+      "seconds": 196.113,
+      "message": "Processing recordings \u2014 25 of 25 (recording)"
+    },
+    {
+      "seconds": 200.117,
+      "message": "Encoding combined MP3"
+    },
+    {
+      "seconds": 452.243,
+      "message": "Saving file"
+    }
+  ],
+  "externalRequests": [],
+  "voice": "am_adam",
+  "fixture": "synthetic repeated Kokoro speech",
+  "ffmpegLifecycle": "fresh worker per recording plus fresh final encoder",
+  "timingCaveat": "Local production server; some concurrent QA activity. Not a remote-download or natural-shiur acceptance benchmark.",
+  "modelWeightsBytes": {
+    "wasm_q8": 92361116,
+    "webgpu_fp32": 325532232
+  },
+  "selectedVoiceBytes": 522240
+}

@@ -1,6 +1,6 @@
 {
   "browser": "158.0.8127.37",
-  "elapsedSeconds": 38.025,
+  "elapsedSeconds": 32.95,
   "previewDuration": 2.825,
   "outputDuration": 10.345556,
   "bytes": 166809,
@@ -13,5 +13,5 @@
   "errors": [],
   "offlineExport": true,
   "voice": "am_adam",
-  "ffmpegLifecycle": "worker recycled per recording and fresh final encoder"
+  "assetLoading": "small shell precached; speech and FFmpeg runtimes loaded lazily and cached on demand"
 }

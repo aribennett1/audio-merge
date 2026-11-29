@@ -1,0 +1,17 @@
+{
+  "browser": "158.0.8127.37",
+  "elapsedSeconds": 37.202,
+  "previewDuration": 2.825,
+  "outputDuration": 10.345556,
+  "bytes": 166809,
+  "toneStarts": {
+    "440": 8.1,
+    "880": 2.6
+  },
+  "networkRequests": 62,
+  "externalRequests": [],
+  "errors": [],
+  "offlineExport": true,
+  "voice": "am_adam",
+  "url": "https://aribennett1.github.io/audio-merge/"
+}

@@ -1,4 +1,4 @@
-import { normalizePronunciation, containsHebrew } from './pronunciation.js';
+import { normalizePronunciation, containsHebrew, phoneticInput } from './pronunciation.js';
 import { stripRecordingDates } from './recording-dates.js';
 export function parseFilename(filename) {
   let text = filename.normalize('NFC').replace(/\.(mp3|wav|m4a|aac|ogg|flac|3gp)$/i, '');
@@ -31,5 +31,5 @@ export function filenameToAnnouncement(filename) {
 }
 export function announcementDetails(filename) {
   const text = filenameToAnnouncement(filename);
-  return { text, spoken: normalizePronunciation(text, undefined, true), unresolved: containsHebrew(text) };
+  return { text, spoken: phoneticInput(text), unresolved: containsHebrew(text) };
 }

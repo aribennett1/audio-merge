@@ -2,6 +2,13 @@ export function buildExportSequence(items, introductions) {
   if (items.length !== introductions.length) throw new Error('Every recording requires an announcement.');
   return items.flatMap((item, i) => [{ kind: 'announcement', file: introductions[i] }, { kind: 'recording', file: item.file }]);
 }
+export function processingError(error) {
+  const message = error?.message || String(error);
+  if (error?.name === 'QuotaExceededError' || /QuotaExceededError|No space available|quota.*exceeded/i.test(message)) {
+    return new Error('Browser storage filled up. Free storage or use a smaller queue. For large compilations, use a regular browser window rather than private browsing.');
+  }
+  return error instanceof Error ? error : new Error(message);
+}
 function loadScript(url) {
   if (globalThis.FFmpegWASM) return Promise.resolve();
   return new Promise((resolve, reject) => {
@@ -105,7 +112,7 @@ export class ExportPipeline {
       }
       return { bytes: file.size, saved: !!saveHandle };
     } catch (error) {
-      throw error instanceof Error ? error : new Error(String(error));
+      throw processingError(error);
     } finally {
       this.ff?.terminate(); this.ff = null;
       if (writable) await writable.abort().catch(() => {});

@@ -16,7 +16,7 @@ npm run dev
 ```
 
 Open the localhost URL printed by Vite. Use `npm run build` and `npm run preview`
-to test the deployed bundle. The asset download is about 419 MiB for both model
+to test the deployed bundle. The asset download is about 400 MiB for both model
 backends, tokenizers and three review voices, plus about 32 MiB ONNX runtime and
 31 MiB FFmpeg. Production includes no CDN scripts or external inference requests.
 The browser downloads only the model precision it actually needs.
@@ -44,6 +44,10 @@ Firefox and Safari behavior needs acceptance testing; this project does not
 claim all browser versions support large exports. Browser playback may reject a
 codec that FFmpeg can still export. An unavailable duration is displayed explicitly.
 
+Use a regular browser window for large compilations. Private browsing can impose
+smaller storage limits than the quota estimate suggests; actual write failures are
+reported and temporary files are cleaned up.
+
 Original recordings are mounted with WORKERFS. Lossless FLAC intermediates and
 final MP3 go directly to OPFS. Storage preflight budgets up to 635 MB per hour
 plus final output; FLAC usually needs less. Intermediate files are removed after
@@ -54,8 +58,8 @@ No multi-hour PCM arrays or large in-memory outputs are accumulated. FFmpeg
 workers are recycled per recording to release allocations retained by repeated
 native processing calls.
 
-The initial site shell and runtimes are cached, and models cache during first
-use. After a successful online generation/export, repeat processing can work
+The small site shell caches on first visit. Speech/media runtimes and models
+load lazily and cache on first use. After a successful online generation/export, repeat processing can work
 offline unless the browser evicts required assets. GPU and WASM use different
 weights; switching backend offline requires that backend to have been cached.
 

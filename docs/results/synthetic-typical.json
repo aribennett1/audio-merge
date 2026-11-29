@@ -4,77 +4,113 @@
   "arch": "arm64",
   "summary": "10 recordings \u00b7 5:00:00 total",
   "sourceCount": 10,
-  "totalSeconds": 158.412,
-  "peakOPFSBytes": 752091847,
-  "peakMainThreadHeapBytes": 5076179,
+  "totalSeconds": 176.526,
+  "peakOPFSBytes": 753387862,
+  "peakMainThreadHeapBytes": 4390811,
   "hardware": "Apple M4",
   "physicalMemoryBytes": 17179869184,
-  "peakBrowserAggregateRSSBytes": 1428766720,
+  "peakBrowserAggregateRSSBytes": 1195278336,
   "memoryCaveat": "Aggregate process RSS may count shared pages more than once; two-second samples can miss peaks.",
-  "outputSeconds": 18021.575057,
-  "outputBytes": 288346323,
+  "outputSeconds": 18020.400045,
+  "outputBytes": 288327515,
   "stages": [
     {
       "seconds": 2.013,
       "message": "Loading speech model \u2014 onnx/model_quantized.onnx"
     },
     {
-      "seconds": 4.011,
-      "message": "Generating announcement"
+      "seconds": 6.028,
+      "message": "Generating announcements \u2014 1 of 10"
     },
     {
-      "seconds": 42.03,
+      "seconds": 10.03,
+      "message": "Generating announcements \u2014 2 of 10"
+    },
+    {
+      "seconds": 14.056,
+      "message": "Generating announcements \u2014 3 of 10"
+    },
+    {
+      "seconds": 18.022,
+      "message": "Generating announcements \u2014 4 of 10"
+    },
+    {
+      "seconds": 22.024,
+      "message": "Generating announcements \u2014 5 of 10"
+    },
+    {
+      "seconds": 26.027,
+      "message": "Generating announcements \u2014 6 of 10"
+    },
+    {
+      "seconds": 28.027,
+      "message": "Generating announcements \u2014 7 of 10"
+    },
+    {
+      "seconds": 32.042,
+      "message": "Generating announcements \u2014 8 of 10"
+    },
+    {
+      "seconds": 36.032,
+      "message": "Generating announcements \u2014 9 of 10"
+    },
+    {
+      "seconds": 40.033,
+      "message": "Generating announcements \u2014 10 of 10"
+    },
+    {
+      "seconds": 44.035,
       "message": "Processing recordings \u2014 1 of 10 (recording)"
     },
     {
-      "seconds": 44.031,
+      "seconds": 46.035,
       "message": "Processing recordings \u2014 2 of 10 (recording)"
     },
     {
-      "seconds": 48.034,
+      "seconds": 50.037,
       "message": "Processing recordings \u2014 3 of 10 (recording)"
     },
     {
-      "seconds": 50.035,
+      "seconds": 54.052,
       "message": "Processing recordings \u2014 4 of 10 (recording)"
     },
     {
-      "seconds": 54.037,
+      "seconds": 58.043,
       "message": "Processing recordings \u2014 5 of 10 (recording)"
     },
     {
-      "seconds": 58.04,
+      "seconds": 62.054,
       "message": "Processing recordings \u2014 6 of 10 (recording)"
     },
     {
-      "seconds": 60.04,
+      "seconds": 64.045,
       "message": "Processing recordings \u2014 7 of 10 (recording)"
     },
     {
-      "seconds": 64.046,
+      "seconds": 68.058,
       "message": "Processing recordings \u2014 8 of 10 (recording)"
     },
     {
-      "seconds": 66.047,
-      "message": "Processing recordings \u2014 9 of 10 (announcement)"
-    },
-    {
-      "seconds": 68.047,
+      "seconds": 72.065,
       "message": "Processing recordings \u2014 9 of 10 (recording)"
     },
     {
-      "seconds": 70.045,
+      "seconds": 76.053,
       "message": "Processing recordings \u2014 10 of 10 (recording)"
     },
     {
-      "seconds": 74.05,
+      "seconds": 80.055,
       "message": "Encoding combined MP3"
     },
     {
-      "seconds": 158.095,
+      "seconds": 176.109,
       "message": "Saving file"
     }
   ],
   "externalRequests": [],
-  "fixture": "synthetic repeated Kokoro speech, 10 x 30 minutes"
+  "voice": "am_adam",
+  "fixture": "synthetic repeated Kokoro speech",
+  "profileMode": "private test context",
+  "ffmpegLifecycle": "fresh worker per recording plus fresh final encoder",
+  "timingCaveat": "Concurrent QA activity; elapsed times are observations, not isolated performance guarantees."
 }

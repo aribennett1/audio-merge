@@ -30,3 +30,11 @@ export function normalizePronunciation(text, rules = pronunciationRules, phoneti
   return text.normalize('NFC').replace(pattern, m => replacements.get(m.toLocaleLowerCase('en')));
 }
 export const containsHebrew = text => /\p{Script=Hebrew}/u.test(text);
+
+// Semantic cleanup has already happened. Only apply explicitly configured
+// phonetic overrides here; running semantic rules twice could chain replacements.
+export function phoneticInput(text, rules = pronunciationRules) {
+  const phoneticRules = rules.filter(rule => rule.phonetic !== undefined)
+    .map(rule => ({ from: rule.to, to: rule.phonetic }));
+  return normalizePronunciation(text, phoneticRules);
+}

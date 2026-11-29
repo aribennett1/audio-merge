@@ -4,39 +4,49 @@
   "arch": "arm64",
   "summary": "3 recordings \u00b7 30:00 total",
   "sourceCount": 3,
-  "totalSeconds": 40.183,
-  "peakOPFSBytes": 71194739,
-  "peakMainThreadHeapBytes": 4119607,
-  "peakTotalBrowserMemory": "not measurable by this harness",
-  "outputSeconds": 1806.450023,
-  "outputBytes": 28904429,
+  "totalSeconds": 31.293,
+  "peakOPFSBytes": 73287494,
+  "peakMainThreadHeapBytes": 4183885,
+  "hardware": "Apple M4",
+  "physicalMemoryBytes": 17179869184,
+  "peakBrowserAggregateRSSBytes": 1131036672,
+  "memoryCaveat": "Aggregate process RSS may count shared pages more than once; two-second samples can miss peaks.",
+  "outputSeconds": 1806.125011,
+  "outputBytes": 28898995,
   "stages": [
     {
-      "seconds": 2.022,
+      "seconds": 2.017,
       "message": "Loading speech model \u2014 onnx/model_quantized.onnx"
     },
     {
-      "seconds": 10.033,
-      "message": "Generating announcement"
+      "seconds": 8.039,
+      "message": "Generating announcements \u2014 1 of 3"
     },
     {
-      "seconds": 26.036,
+      "seconds": 12.012,
+      "message": "Generating announcements \u2014 2 of 3"
+    },
+    {
+      "seconds": 16.013,
+      "message": "Generating announcements \u2014 3 of 3"
+    },
+    {
+      "seconds": 18.015,
       "message": "Processing recordings \u2014 1 of 3 (recording)"
     },
     {
-      "seconds": 28.037,
-      "message": "Processing recordings \u2014 3 of 3 (recording)"
+      "seconds": 20.017,
+      "message": "Processing recordings \u2014 2 of 3 (recording)"
     },
     {
-      "seconds": 30.041,
+      "seconds": 22.023,
       "message": "Encoding combined MP3"
-    },
-    {
-      "seconds": 40.04,
-      "message": "Saving file"
     }
   ],
   "externalRequests": [],
-  "fixture": "synthetic repeated Kokoro speech, 3 x 10 minutes",
-  "timingCaveat": "Voice sample generation and other QA browser activity were running concurrently."
+  "voice": "am_adam",
+  "fixture": "synthetic repeated Kokoro speech",
+  "profileMode": "private test context",
+  "ffmpegLifecycle": "fresh worker per recording plus fresh final encoder",
+  "timingCaveat": "Concurrent QA activity; elapsed times are observations, not isolated performance guarantees."
 }

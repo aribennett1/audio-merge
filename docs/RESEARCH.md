@@ -1,6 +1,6 @@
 # Source review and implementation decisions
 
-Existing repositories were inspected read-only before application implementation.
+Existing repositories were inspected read-only for the implementation and validation.
 No reference repository was modified.
 
 | Reference | Reviewed | Reused or adapted |
@@ -47,8 +47,8 @@ GitHub's ordinary per-file limit). Voice assets and tokenizers share that revisi
 Only requested backend weights load during use. Transformers remote model
 resolution is disabled; Vite patches voice URL and CSP limits connection origins.
 Service worker adds isolation headers on Pages and caches same-origin static
-resources. Production shell and runtime resources are precached; models cache on
-first use. Browser eviction or insufficient quota can prevent offline operation.
+resources. The small production shell is precached; speech/media runtimes and models
+load lazily and cache on first use. Browser eviction or insufficient quota can prevent offline operation.
 
 ## Pronunciation acceptance
 

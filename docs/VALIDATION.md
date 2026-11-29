@@ -1,90 +1,96 @@
 # Validation record
 
-This file distinguishes verified checks from acceptance work still pending.
+Validated November 28, 2026 on Apple M4 / 16 GiB RAM / macOS 15.6.1 / Chrome
+158.0.8127.37. Model inference uses q8 WASM with one thread unless noted.
 
-## Automated checks
+## Checks passed
 
-- Node regression suite: 15 tests passing, including all six PRD filename
-  examples, semantic Torah corpus, Unicode phrase precedence/nonrecursive
-  substitution, Hebrew unknown preservation, number/date cleanup, queue movement,
-  source duration totals, cache keys and export ordering.
-- Vite production build: passes, including guarded local voice URL transform and
-  worker/ONNX WASM bundling. Model assets provisioned at a fixed revision.
-- npm dependency audit after Vite, Playwright and sharp updates: zero findings.
-- Desktop queue layout inspected from a real Chrome production-build screenshot.
+- 17 Node tests: all six PRD filename fixtures, the exact reported Fischel
+  Schachter filename, date/calendar validation, preservation of parts/daf/duration,
+  Unicode/Hebrew handling, nonrecursive semantic/phonetic substitutions, queue
+  order/totals, cache identity, export sequence and actionable quota errors.
+- Production build, guarded same-origin voice URL transform and relative assets.
+  The small UI shell is precached; both runtimes load lazily. Offline export and
+  cold reopen pass after their first online use.
+- Dependency audit: zero findings after pinned Vite, Playwright and sharp updates.
+- Plain static-host first visit: service worker enables isolation before files
+  can be added; exactly one setup reload, and no reload after queue insertion.
+- Real Kokoro WAV generation and playback. The selected Adam preview is 2.825 s.
+- Real MP3 + M4A export: stereo, 44.1 kHz, 128 kbps, 10.345556 s final duration.
+  Analysis of decoded source tones confirms reordered 880 Hz then 440 Hz inputs
+  at approximately 2.6 s and 8.1 s, each preceded by its own introduction.
+- Actual HTML drag reordering, keyboard reordering and unsupported-drop reporting.
+- Preview audio reused during export, cancellation preserves queue, retry succeeds,
+  corrupt input fails explicitly and temporary OPFS data is removed.
+- Real GitHub Pages project-path export, offline export and offline cold reopen.
+  Network traces show only same-origin GETs, zero external requests/page errors.
+- Byte-exact 32 MiB service-worker download and cleanup. The native-save branch
+  also passes with a local OPFS writable test double and transient user activation.
+- Injected FFmpeg worker crash rejects pending work instead of hanging.
 
-The exact reported filename `R' Fischel Schachter - Parshas Vayishlach- Ohr HaChaim - White Friday - 11-26-26` is now tested both with and without an extension. A real browser check verifies that the worker receives `Rabbi Fischel Schachter. Parshas Vayishlach. Ohr HaChaim. White Friday.` with voice `am_adam`, and produces playable audio. Short years, slash/compact dates and written dates are covered
-by regression tests, including leap-year validation and number preservation.
+The exact filename
+`R' Fischel Schachter - Parshas Vayishlach- Ohr HaChaim - White Friday - 11-26-26`
+is tested with and without an extension. A real browser verifies that Kokoro gets
+`Rabbi Fischel Schachter. Parshas Vayishlach. Ohr HaChaim. White Friday.` with voice
+`am_adam`, and produces playable audio. The date is absent from the speech input.
 
-## Real production-build browser integration
+Reports: [Adam browser](results/browser-adam.json),
+[GitHub Pages](results/github-pages.json). An earlier Michael baseline is retained
+in results/browser-wasm.json.
 
-Chrome 158.0.8127.37, macOS 15.6.1, arm64. Selected-voice result: results/browser-adam.json; earlier Michael baseline: results/browser-wasm.json.
+## Duration and storage stress tests
 
-- Actual local q8 WASM Kokoro synthesis produces playable WAV (2.825 seconds for
-  the Adam preview). Preview audio is reused during export.
-- Mixed MP3 and M4A inputs export as 44.1 kHz stereo 128 kbps MP3. Final duration
-  10.345556 seconds for four seconds of source and both introductions.
-- Decoded final output contains the reordered 880 Hz fixture at 2.6 seconds and
-  440 Hz fixture at 8.1 seconds (half-second analysis windows). Both follow speech.
-- Keyboard and real HTML drag reordering pass; unsupported drops are reported.
-- Cancellation preserves both queue entries, retry succeeds, OPFS is cleaned.
-- A second export completes offline; the production shell reopens offline.
-- A corrupt MP3 fails explicitly, preserves its queue row and removes intermediates.
-- Network trace: all same-origin GETs, zero external requests, zero page errors.
-- A plain static-host test verifies cross-origin isolation is established before
-  files can be added, with exactly one setup reload and no lost queue.
-- An injected FFmpeg worker crash rejects outstanding work instead of hanging.
-- Byte-exact 32 MiB service-worker streaming download passes and deletes OPFS output.
-- Real advertised WebGPU stalled on this headless setup. The 90-second watchdog
-  terminated its worker, then WASM completed synthesis/export with no external
-  requests. Acceleration speed is not established. WASM selection is retained for
-  later workers in that session to avoid repeated GPU stalls.
+Inputs are **synthetic repeated Kokoro speech**, encoded as stereo MP3 at 44.1 kHz.
+These test long-duration processing, storage, memory, download completeness and
+cleanup. They do not establish natural-shiur pronunciation or every-browser
+capacity. Timings are observations on a local server with some concurrent QA;
+they are not isolated performance or remote-download guarantees.
 
-## Synthetic duration stress tests
+| Recordings / source duration | Export time | Peak temporary OPFS | MP3 bytes | Peak aggregate browser RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 3 / 30 minutes | 31.293 s | 73,287,494 B | 28,898,995 B | 1,131,036,672 B |
+| 10 / 5 hours | 176.526 s | 753,387,862 B | 288,327,515 B | 1,195,278,336 B |
+| 25 / 15 hours | 453.985 s | 2,270,644,155 B | 864,861,666 B | 1,169,178,624 B |
 
-The small 3-file / 30-minute repeated-speech test passed: 40.183 seconds total,
-71,194,739 peak OPFS bytes (two-second sampling), final MP3 28,904,429 bytes and
-1,806.450023 seconds. Main-page JS heap sample was about 4.1 MB; it excludes both
-runtime workers and must not be described as total browser memory. See
-results/synthetic-small.json. The run overlapped other browser QA, so its elapsed
-time is not an isolated performance measurement. These results do not constitute
-natural shiur or pronunciation acceptance. The 10-file / 5-hour synthetic speech test passed in 158.412 seconds on Apple M4,
-16 GiB RAM, Chrome 158. Peak sampled OPFS: 752,091,847 bytes. Output:
-288,346,323 bytes, 18,021.575057 seconds. Peak aggregate browser-process RSS was
-1,428,766,720 bytes; shared pages can be counted more than once, and two-second
-sampling can miss peaks. See results/synthetic-typical.json. Both this and the
-small stress case have zero external requests and complete streamed downloads.
+The 15-hour run used a fresh **regular** browser profile with disk-backed storage.
+The smaller runs used private test contexts. All three use Adam and recycle
+FFmpeg workers per recording. Final durations are 1,806.125011 s, 18,020.400045 s,
+and 54,053.775102 s, including introductions. All downloads completed, OPFS was
+cleaned, and external request counts were zero.
 
-## Required acceptance matrix
+RSS sums owned browser processes and can count shared pages more than once.
+Two-second sampling may miss peaks. OPFS figures exclude static website/model
+caches. Main-page heap samples exclude both runtime workers and are not total
+browser memory. Full reports: [small](results/synthetic-small.json),
+[typical](results/synthetic-typical.json), [large](results/synthetic-large.json).
 
-| Workload | Recordings | Source duration | Status |
-| --- | ---: | ---: | --- |
-| Small | 3 | 30 minutes | Pending |
-| Typical | 10 | 5 hours | Pending |
-| Large | 25 | 15 hours | Pending |
+Approximate large-run stages (two-second sampling): model download/initialization
+8 s, announcements 96 s, lossless staging 96 s, final MP3 encode 252 s, save 2 s.
+Model load includes local static fetches; it is not an isolated inference-session
+initialization measurement. Pinned weight sizes are 92,361,116 B for q8 and
+325,532,232 B for fp32. Adam's voice is 522,240 B; tokenizer/config files total
+3,654 B. Speech and FFmpeg runtimes are additional static assets.
 
-Collect model download bytes, initialization and generation times, normalization
-and final encoding times, total export time, JS/WASM memory where measurable,
-OPFS high-water bytes and final output size. Include hardware, OS and browser.
-These are targets, not supported-capacity claims. Test speech/music sources;
-silence compresses too well to substantiate realistic storage and memory claims.
+Private contexts hit a real `QuotaExceededError` during large stress runs despite
+apparently sufficient estimated quota and 441 GiB system free disk. Actual writes
+are checked and failures are surfaced with cleanup. A quota estimate is only a
+preflight hint. Large compilations should use regular browsing windows.
+[Chrome documents different private-session storage limits](https://developer.chrome.com/docs/workbox/understanding-storage-quota).
 
-## Human listening
+## Voice and remaining acceptance
 
-24 real WAV samples generated with WASM q8 across Michael, Adam and Heart are
-stored in public/review-samples and ready for direct playback in voice-review.html.
-The full supplied names/terminology corpus is represented. No human acceptance
-has been inferred from successful generation.
+The user selected **Adam** after listening review on November 28, 2026. Twenty-four
+real WAV samples across Michael, Adam and Heart are available in
+public/review-samples and at voice-review.html. No unlistened phonetic respellings
+are labeled validated. Detailed acceptance of every name and Torah term remains
+open to corrections.
 
-User selected Adam after listening review on 2026-11-28. Detailed acceptance of
-all four rabbinic names and the Torah terminology corpus remains open.
-No unlistened phonetic respellings are labeled validated.
+Headless WebGPU stalled on this setup. The 90-second watchdog terminated its
+worker and WASM completed real synthesis/export; WASM selection persists for
+subsequent workers in that session. Acceleration speed is not established.
 
-Native save branch verified with a local OPFS writable test double, including
-transient user activation at picker invocation, output probing and cleanup. This
-does not automate an OS-level save dialog.
-
-## Other browser checks
-
-Pending: WebGPU and deliberate WebGPU inference failure, Firefox/Safari OPFS behavior, OS save-picker cancellation,
-quota exhaustion, GitHub Pages project-subpath behavior.
+Remaining checks: representative natural shiur workloads, Firefox/Safari,
+operational hardware WebGPU and deliberate GPU inference failure, physical MP3
+player listening, and OS-level native save-dialog cancellation. The writable-handle
+test double does not automate a native OS dialog. No claims are made for these
+untested configurations.

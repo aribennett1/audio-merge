@@ -11,7 +11,8 @@ npm run preview -- --port 4173
 node scripts/benchmark.mjs /absolute/source1.mp3 /absolute/source2.m4a
 ```
 
-The harness uses an isolated browser profile, exercises the actual UI and local
+The harness uses a fresh isolated regular browser profile (not an incognito
+context, which can have restricted or memory-backed temporary storage), exercises the actual UI and local
 WASM synthesis, and measures observed stage transitions, peak temporary OPFS file
 bytes, main-page JS heap, final duration and size, elapsed time, browser version,
 and external requests. Main-page JS heap excludes model and FFmpeg worker heaps;
@@ -37,3 +38,8 @@ loops the same speech sample and duplicates its encoded content, so results must
 be labeled synthetic repeated speech. They test decoder/encoder duration, storage,
 download completeness and cleanup, and are not human pronunciation or natural
 shiur acceptance tests. Avoid silence as a storage/memory validation fixture.
+
+Private contexts hit an actual sync-handle QuotaExceededError during the 15-hour
+stress case despite a sufficient reported estimate and hundreds of GiB of system
+free disk. Treat quota estimates as a preflight hint, not a write guarantee.
+[Chrome documents different private-session storage limits](https://developer.chrome.com/docs/workbox/understanding-storage-quota).
