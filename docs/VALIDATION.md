@@ -4,7 +4,7 @@ This file distinguishes verified checks from acceptance work still pending.
 
 ## Automated checks
 
-- Node regression suite: 12 tests passing, including all six PRD filename
+- Node regression suite: 14 tests passing, including all six PRD filename
   examples, semantic Torah corpus, Unicode phrase precedence/nonrecursive
   substitution, Hebrew unknown preservation, number/date cleanup, queue movement,
   source duration totals, cache keys and export ordering.
@@ -12,6 +12,11 @@ This file distinguishes verified checks from acceptance work still pending.
   worker/ONNX WASM bundling. Model assets provisioned at a fixed revision.
 - npm dependency audit after Vite, Playwright and sharp updates: zero findings.
 - Desktop queue layout inspected from a real Chrome production-build screenshot.
+
+Date regression browser check: a filename ending in `10.13.26` sends exactly
+`Rabbi Reuven Feinstein. Shnayim Yomi Event.` to the real Kokoro worker, with
+playable audio. Short years, slash/compact dates and written dates are covered
+by regression tests, including leap-year validation and number preservation.
 
 ## Real production-build browser integration
 
@@ -75,5 +80,5 @@ does not automate an OS-level save dialog.
 
 ## Other browser checks
 
-Pending: WebGPU and deliberate WebGPU inference failure, Firefox/Safari OPFS behavior, save-picker streaming/cancellation, corrupt inputs,
+Pending: WebGPU and deliberate WebGPU inference failure, Firefox/Safari OPFS behavior, OS save-picker cancellation,
 quota exhaustion, GitHub Pages project-subpath behavior.

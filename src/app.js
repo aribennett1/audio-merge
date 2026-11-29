@@ -143,7 +143,7 @@ $('merge').onclick = async () => {
     const intros = [];
     for (let i = 0; i < snapshot.length; i++) {
       progress(`Generating announcements — ${i + 1} of ${snapshot.length}`);
-      intros.push(await speech.generate(snapshot[i].details.spoken, progress));
+      intros.push(await speech.generate(snapshot[i].details.spoken, (message, value) => progress(message === 'Generating announcement' ? `Generating announcements — ${i + 1} of ${snapshot.length}` : message, value)));
       if (cancelled) throw new DOMException('Cancelled', 'AbortError');
     }
     speech.dispose();
