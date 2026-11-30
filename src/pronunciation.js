@@ -1,3 +1,4 @@
+import sharedMappings from './hebrew-mappings.json' with { type: 'json' };
 // Semantic corrections only. Add phonetic overrides after listening acceptance.
 export const pronunciationRules = [
   { from: 'Parshat Toldot', to: 'Parshas Toldos' },
@@ -26,8 +27,11 @@ export function normalizePronunciation(text, rules = pronunciationRules, phoneti
   const sorted = [...rules].sort((a, b) => b.from.length - a.from.length);
   if (!sorted.length) return text.normalize('NFC');
   const replacements = new Map(sorted.map(r => [r.from.normalize('NFC').toLocaleLowerCase('en'), phonetic ? (r.phonetic ?? r.to) : r.to]));
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(?:${sorted.map(r => escape(r.from.normalize('NFC'))).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
-  return text.normalize('NFC').replace(pattern, m => replacements.get(m.toLocaleLowerCase('en')));
+  const pattern = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${sorted.map(r => escape(r.from.normalize('NFC'))).join('|')})(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
+  return text.normalize('NFC').replace(pattern, (match, offset, source) => {
+    const replacement = replacements.get(match.toLocaleLowerCase('en'));
+    return replacement.endsWith('.') && source[offset + match.length] === '.' ? replacement.slice(0, -1) : replacement;
+  });
 }
 export const containsHebrew = text => /\p{Script=Hebrew}/u.test(text);
 
@@ -38,3 +42,11 @@ export function phoneticInput(text, rules = pronunciationRules) {
     .map(rule => ({ from: rule.to, to: rule.phonetic }));
   return normalizePronunciation(text, phoneticRules);
 }
+
+export function rulesWithMappings(localMappings = {}) {
+  const rules = new Map(pronunciationRules.map(rule => [rule.from, rule]));
+  for (const [from, to] of Object.entries({ ...localMappings, ...sharedMappings })) rules.set(from, { from, to });
+  return [...rules.values()];
+}
+
+export const sharedHebrewMappings = sharedMappings;

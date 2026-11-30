@@ -48,7 +48,9 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE);
     const shell = new URL('./', self.location.href);
     const key = request.mode === 'navigate' && (url.pathname === shell.pathname || url.pathname === shell.pathname + 'index.html') ? shell.href : request;
-    const cached = await cache.match(key);
+    // All cached resources are public same-origin static assets. Match across
+    // fetch modes even when a static host adds Vary: Origin.
+    const cached = await cache.match(key, { ignoreVary: true });
     // Model revisions and Vite hashes make these assets immutable.
     if (cached && /\/(models|runtime|ffmpeg|assets)\//.test(url.pathname)) return isolated(cached);
     try {

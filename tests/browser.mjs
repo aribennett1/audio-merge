@@ -80,7 +80,8 @@ try {
  await page.waitForFunction(()=>document.querySelector('#processing').hidden);
  console.log('Offline export verified');
  await page.reload();
- await page.waitForFunction(()=>!!document.querySelector('#add'));
+ await page.waitForFunction(()=>document.querySelector('#add')&&!document.querySelector('#add').disabled);
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()),'#101315');
  assert.equal(await page.locator('#count').innerText(),'0');
  await context.setOffline(false);
  await page.locator('#files').setInputFiles({name:'Broken recording.mp3',mimeType:'audio/mpeg',buffer:Buffer.from('corrupt audio bytes')});

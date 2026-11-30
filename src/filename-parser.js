@@ -1,4 +1,4 @@
-import { normalizePronunciation, containsHebrew, phoneticInput } from './pronunciation.js';
+import { normalizePronunciation, containsHebrew, phoneticInput, rulesWithMappings } from './pronunciation.js';
 import { stripRecordingDates } from './recording-dates.js';
 export function parseFilename(filename) {
   let text = filename.normalize('NFC').replace(/\.(mp3|wav|m4a|aac|ogg|flac|3gp)$/i, '');
@@ -26,10 +26,10 @@ export function formatAnnouncement({ speaker, title }) {
   return [speaker, title].filter(Boolean).map(sentence).join(' ')
     .replace(/\bPart\s+(\d{1,2})\b/gi, (_, n) => `Part ${numberWords(Number(n))}`);
 }
-export function filenameToAnnouncement(filename) {
-  return normalizePronunciation(formatAnnouncement(parseFilename(filename)));
+export function filenameToAnnouncement(filename, mappings = {}) {
+  return normalizePronunciation(formatAnnouncement(parseFilename(filename)), rulesWithMappings(mappings));
 }
-export function announcementDetails(filename) {
-  const text = filenameToAnnouncement(filename);
-  return { text, spoken: phoneticInput(text), unresolved: containsHebrew(text) };
+export function announcementDetails(filename, mappings = {}) {
+  const text = filenameToAnnouncement(filename, mappings);
+  return { text, spoken: phoneticInput(text, rulesWithMappings(mappings)), unresolved: containsHebrew(text) };
 }

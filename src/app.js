@@ -1,10 +1,94 @@
 import { supportedAudio, moveItem, queueSummary, formatDuration, probeDuration } from './queue.js';
 import { announcementDetails } from './filename-parser.js';
+import { sharedHebrewMappings, phoneticInput, rulesWithMappings } from './pronunciation.js';
 import { SpeechClient } from './tts-client.js';
 import { ExportPipeline } from './export-pipeline.js';
+import { loadMappings, mergeMappings, serializeMappings, unresolvedPhrases, validateMappings, reconcilePublishedMappings } from './hebrew-mappings.js';
 const $ = id => document.getElementById(id);
 const queue = $('queue'), player = $('player'), speech = new SpeechClient(), pipeline = new ExportPipeline();
 const empty = queue.firstElementChild.cloneNode(true);
+const mappingKey = `audio-compilation:${new URL(import.meta.env.BASE_URL, document.baseURI).pathname}:hebrew-mappings:v1`;
+let localMappings = Object.create(null), mappingStorageError = null, cancelCorrection = null;
+try { localMappings = reconcilePublishedMappings(loadMappings(localStorage, mappingKey), sharedHebrewMappings); } catch (error) { mappingStorageError = error; }
+let exportMappingsRequested = new URLSearchParams(location.search).has('export');
+function exportSavedMappings() {
+  if (!exportMappingsRequested || initializing) return;
+  exportMappingsRequested = false;
+  const url = new URL(location.href); url.searchParams.delete('export'); history.replaceState(null, '', url);
+  const blobURL = URL.createObjectURL(new Blob([serializeMappings(localMappings)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = blobURL; a.download = 'hebrew-mappings.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(blobURL), 10000);
+  notice(mappingStorageError ? 'Exported this tab’s corrections. Previously saved corrections could not be read; stored data has not been overwritten.' : 'Saved Hebrew mappings exported.');
+}
+function askForEnglish(phrase) {
+  return new Promise((resolve, reject) => {
+    const dialog = $('hebrew-dialog'), form = $('hebrew-form'), input = $('hebrew-english');
+    const sample = $('hebrew-sample'), audio = $('hebrew-sample-audio'), status = $('hebrew-sample-status');
+    let sampleVersion = 0, samplePending = false, sampleURL = null;
+    const stopSample = () => {
+      sampleVersion++;
+      if (samplePending) speech.dispose();
+      samplePending = false; audio.pause(); audio.removeAttribute('src'); audio.load();
+      if (sampleURL) URL.revokeObjectURL(sampleURL);
+      sampleURL = null; sample.disabled = false; sample.textContent = 'Play Sample'; status.textContent = '';
+    };
+    audio.onended = () => { sample.textContent = 'Play Sample'; };
+    sample.onclick = async () => {
+      if (!audio.paused) { stopSample(); return; }
+      let english;
+      try { english = validateMappings({ [phrase]: input.value })[phrase]; }
+      catch (error) { input.setCustomValidity(error.message); input.reportValidity(); return; }
+      stopSample(); const version = sampleVersion;
+      samplePending = true; sample.disabled = true; status.textContent = 'Preparing sample';
+      try {
+        const wav = await speech.generate(phoneticInput(english, rulesWithMappings(localMappings)), message => { if (version === sampleVersion) status.textContent = message; });
+        if (version !== sampleVersion) return;
+        samplePending = false; sampleURL = URL.createObjectURL(wav); audio.src = sampleURL;
+        await audio.play();
+        if (version === sampleVersion) { sample.textContent = 'Stop Sample'; status.textContent = ''; }
+      } catch (error) {
+        if (version === sampleVersion && error?.name !== 'AbortError') status.textContent = `Could not play sample: ${error?.message || String(error)}`;
+      } finally { if (version === sampleVersion) { samplePending = false; sample.disabled = false; } }
+    };
+    $('hebrew-phrase').textContent = phrase; input.value = ''; input.setCustomValidity('');
+    const finish = (value, error) => {
+      stopSample(); sample.onclick = audio.onended = null;
+      form.onsubmit = dialog.oncancel = $('hebrew-cancel').onclick = input.oninput = null;
+      cancelCorrection = null; dialog.close();
+      if (error) reject(error); else resolve(value);
+    };
+    cancelCorrection = () => finish(null, new DOMException('Cancelled', 'AbortError'));
+    dialog.oncancel = event => { event.preventDefault(); cancelCorrection?.(); };
+    $('hebrew-cancel').onclick = () => cancelCorrection?.();
+    input.oninput = () => { input.setCustomValidity(''); stopSample(); };
+    form.onsubmit = event => {
+      event.preventDefault();
+      try { finish(validateMappings({ [phrase]: input.value })[phrase]); }
+      catch (error) { input.setCustomValidity(error.message); input.reportValidity(); }
+    };
+    dialog.showModal(); input.focus();
+  });
+}
+async function resolveHebrew(targets) {
+  for (const item of targets) {
+    item.details = announcementDetails(item.file.name, localMappings);
+    while (item.details.unresolved) {
+      if (cancelled) throw new DOMException('Cancelled', 'AbortError');
+      const phrase = unresolvedPhrases(item.details.text)[0];
+      const english = await askForEnglish(phrase);
+      localMappings = mergeMappings(localMappings, { [phrase]: english });
+      try {
+        if (mappingStorageError) throw mappingStorageError;
+        localStorage.setItem(mappingKey, serializeMappings(localMappings));
+      } catch {
+        notice('Correction remembered for this tab only. Browser storage is unavailable.', true);
+      }
+      for (const queued of items) queued.details = announcementDetails(queued.file.name, localMappings);
+      item.details = announcementDetails(item.file.name, localMappings); render();
+    }
+  }
+}
+
 let initializing = !crossOriginIsolated;
 let items = [], busy = false, cancelled = false, dragged = null, playbackURL = null, playing = null, probeJobs = [], probing = 0;
 function notice(message, error = false) { $('notice').textContent = message; $('notice').classList.toggle('error', error); }
@@ -73,6 +157,7 @@ function render() {
   $('summary').textContent = `${summary.count} recording${summary.count === 1 ? '' : 's'} · ${formatDuration(summary.duration)} total${summary.unknown ? ` · ${summary.unknown} duration${summary.unknown === 1 ? '' : 's'} pending or unavailable` : ''}`;
   $('add').disabled = busy || initializing; $('clear').disabled = busy || !items.length;
   $('merge').disabled = busy || initializing || !crossOriginIsolated || !items.length || items.some(i => i.pending);
+  exportSavedMappings();
   if (focus) [...queue.querySelectorAll('button')].find(el => el.dataset.focus === focus)?.focus();
 }
 async function playRecording(item) {
@@ -100,7 +185,7 @@ function addFiles(files) {
   let rejected = 0;
   for (const file of files) {
     if (!supportedAudio(file) || !file.size) { rejected++; continue; }
-    const item = { id: crypto.randomUUID(), file, details: announcementDetails(file.name), duration: null, pending: true };
+    const item = { id: crypto.randomUUID(), file, details: announcementDetails(file.name, localMappings), duration: null, pending: true };
     items.push(item); probeJobs.push(item);
   }
   notice(rejected ? `${rejected} unsupported or empty file${rejected === 1 ? ' was' : 's were'} skipped.` : '');
@@ -118,6 +203,8 @@ window.addEventListener('drop', e => { if (e.dataTransfer.files.length) e.preven
 async function previewAnnouncement(item) {
   stopPlayback(); cancelled = false; setBusy(true); notice(''); progress('Preparing announcement');
   try {
+    await resolveHebrew([item]);
+    if (cancelled) throw new DOMException('Cancelled', 'AbortError');
     const wav = await speech.generate(item.details.spoken, progress);
     if (cancelled) return;
     playbackURL = URL.createObjectURL(wav); player.src = playbackURL; player.hidden = false;
@@ -125,7 +212,7 @@ async function previewAnnouncement(item) {
   } catch (e) { notice(e?.name === 'AbortError' ? 'Preview cancelled.' : (e?.message || String(e)), e?.name !== 'AbortError'); }
   finally { speech.dispose(); setBusy(false); }
 }
-$('cancel').onclick = () => { cancelled = true; $('cancel').disabled = true; progress('Cancelling and cleaning up'); speech.dispose(); pipeline.cancel(); };
+$('cancel').onclick = () => { cancelled = true; $('cancel').disabled = true; progress('Cancelling and cleaning up'); cancelCorrection?.(); speech.dispose(); pipeline.cancel(); };
 $('merge').onclick = async () => {
   if (busy || !items.length) return;
   const snapshot = items.map(i => ({ ...i }));
@@ -136,10 +223,12 @@ $('merge').onclick = async () => {
   try {
     const saveHandle = savePromise ? await savePromise : null;
     if (cancelled) throw new DOMException('Cancelled', 'AbortError');
+    await resolveHebrew(snapshot);
+    if (cancelled) throw new DOMException('Cancelled', 'AbortError');
     for (const item of snapshot) {
       if (!item.file.size) throw new Error(`Empty recording: ${item.file.name}`);
       if (!item.details.text) throw new Error(`No meaningful announcement can be derived from ${item.file.name}.`);
-      if (item.details.unresolved) throw new Error(`Unresolved Hebrew pronunciation in ${item.file.name}. A dictionary correction is needed before this recording can be announced reliably.`);
+
     }
     const intros = [];
     for (let i = 0; i < snapshot.length; i++) {
@@ -153,8 +242,9 @@ $('merge').onclick = async () => {
   } catch (e) { notice(cancelled || e?.name === 'AbortError' ? 'Export cancelled. Your queue is ready to try again.' : `Export failed: ${(e?.message || String(e))}`, !(cancelled || e?.name === 'AbortError')); }
   finally { speech.dispose(); setBusy(false); }
 };
-window.addEventListener('pagehide', () => { speech.dispose(); pipeline.cancel(); stopPlayback(); });
+window.addEventListener('pagehide', () => { cancelCorrection?.(); speech.dispose(); pipeline.cancel(); stopPlayback(); });
 render();
+if (mappingStorageError) notice('Saved Hebrew corrections could not be read. Stored data has not been overwritten.', true);
 if (initializing) notice('Preparing local audio tools. The page may reload once before files can be added.');
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(new URL('sw.js', new URL(import.meta.env.BASE_URL, document.baseURI))).then(registration => {

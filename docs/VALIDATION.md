@@ -94,3 +94,30 @@ operational hardware WebGPU and deliberate GPU inference failure, physical MP3
 player listening, and OS-level native save-dialog cancellation. The writable-handle
 test double does not automate a native OS dialog. No claims are made for these
 untested configurations.
+
+## Hebrew corrections — November 30, 2026
+
+The expanded Node suite has 23 passing tests. New coverage includes local phrase
+resolution, Unicode boundaries, explicit readings without recursive substitutions,
+shared-dictionary validation, storage round trips, invalid JSON/schema rejection,
+atomic/idempotent terminal imports and published corrections superseding older
+local readings. `npm run import:hebrew -- /path/file.json` accepts paths with spaces
+and modifies only `src/hebrew-mappings.json`; it performs no Git or network writes.
+
+The correction prompt uses Adam for phrase samples, retains the model between
+attempts, and stops obsolete playback/inference on editing or closing. Samples
+are not saved until Remember and Continue. The hidden `?export` action exports
+locally learned phrases only and removes its own flag to avoid repeated downloads.
+No permanent export button or credentials were added.
+
+Real browser QA passed for the complete Hebrew workflow: invalid replacement
+rejection, playable Adam samples without saving, editing/closing stops sample
+playback, cancel preserves the queue, saved phrases are reused across recordings
+and reloads, the resulting MP3 is playable, and `?export` downloads the expected
+JSON offline without adding a normal export button or making external requests.
+The terminal's drag-in path prompt was also exercised with an escaped-space path.
+
+The offline regression additionally checks that JavaScript and styles have loaded
+before calling a cold reopen successful. Static cache lookups ignore `Vary` for
+public same-origin assets so `Vary: Origin` on static hosts cannot prevent reuse
+between preload and module/style requests.

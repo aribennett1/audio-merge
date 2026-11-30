@@ -70,10 +70,53 @@ contains a single-pass Unicode-aware dictionary, with longer phrases first and
 optional phonetic fields. Add a correction there, update its regression tests,
 and increment `PRONUNCIATION_VERSION` in `src/tts-config.js`.
 
-Known Hebrew phrases are transliterated. Unknown Hebrew is preserved and flagged;
-export stops explicitly rather than silently dropping it or claiming reliable
-arbitrary Hebrew pronunciation. Add known expressions to the dictionary without
-requiring a user-entered title.
+Known Hebrew phrases are transliterated automatically. When an unfamiliar Hebrew
+phrase is needed for a preview or export, the app asks how it should be spoken.
+Type an English translation or transliteration, use **Play Sample** to hear Adam,
+and choose **Remember and Continue**. Sampling does not save the entry. Editing
+or closing the prompt stops the sample. Corrections are saved in this browser and
+reused in other filenames; cancelling preserves the queue. If browser storage is
+unavailable, the correction works only for the current tab session.
+
+### Manually publish learned Hebrew mappings
+
+There is no export button in the normal interface. After processing your files,
+open the app with `?export`, for example:
+
+https://aribennett1.github.io/audio-merge/?export
+
+It downloads `hebrew-mappings.json` and removes the query flag so reloading does
+not repeatedly download it. Use the same browser/site where you learned the
+phrases. JSON contains the prompted Hebrew phrases and their English readings,
+without audio or other file metadata. For example:
+
+```json
+{
+  "אור החיים": "Ohr HaChaim",
+  "תורה": "Torah"
+}
+```
+
+From this checkout, run:
+
+```sh
+npm run import:hebrew -- ~/Downloads/hebrew-mappings.json
+git diff -- src/hebrew-mappings.json
+```
+
+Or run `npm run import:hebrew` without an argument, drag the JSON file into the
+terminal prompt, and press Enter. The importer validates and merges it into
+`src/hebrew-mappings.json`, preserving unrelated entries and updating matching
+keys. Invalid input leaves the dictionary unchanged. It accepts up to 1 MiB /
+1,000 entries and writes atomically. Reimporting unchanged data makes no changes.
+It uses JSON data only; it does not execute the file or access GitHub.
+
+Review the diff, run `npm test`, then commit and push when ready. The existing
+Pages workflow publishes those mappings for everyone. The script never commits
+or pushes. Published entries take precedence over older local readings; exports
+still include only phrases learned in that browser, using their current published
+readings where applicable. Sharing the JSON in this public repository publishes
+those phrases and readings. No GitHub credentials are needed in the web app.
 
 Adam at speed 1 was selected by the user after listening review on November 28, 2026. Open `voice-review.html` to generate and
 compare Michael, Adam and Heart against the supplied filename/terminology corpus.

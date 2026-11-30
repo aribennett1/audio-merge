@@ -56,6 +56,11 @@ load lazily and cache on first use. Browser eviction or insufficient quota can p
 Hebrew phrases are deterministic. No guessed phonetic name overrides are shipped.
 Open `voice-review.html` to generate the full corpus with Michael, Adam and Heart.
 Human listening and selection are required before calling pronunciation accepted.
-Unknown Hebrew is preserved and flagged; export fails explicitly for unresolved
-cases, so it cannot silently omit an announcement. A code dictionary correction
-can resolve the case without manual title entry.
+Unknown Hebrew is preserved and flagged. As requested on 2026-11-30, preview and
+export now ask for an English reading of each unresolved phrase, with a local
+Adam sample button. Readings are remembered in browser storage. The hidden
+`?export` action downloads a plain JSON mapping; a Node utility validates and
+merges it into the shared data dictionary, with manual commit/push only. No repo
+credentials, backend or remote writes were added. Cancel stops the job and keeps
+the queue. This is a deliberate exception to the original no-manual-title-entry
+rule, limited to unresolved Hebrew phrases.

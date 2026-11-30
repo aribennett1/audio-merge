@@ -9,7 +9,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "assets": "node scripts/prepare-assets.mjs",
     "test": "node --test tests/*.test.js",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "import:hebrew": "node scripts/import-hebrew-mappings.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "3.5.1",

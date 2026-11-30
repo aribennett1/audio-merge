@@ -22,5 +22,16 @@
 <audio id="player" controls hidden></audio>
 <footer><span class="privacy-icon" aria-hidden="true">▣</span><p><strong>Your audio stays on this device.</strong> Speech and merging run entirely in your browser.<br><span>The speech model downloads on first use. MP3 · 128 kbps · Stereo</span></p></footer>
 </main>
+<dialog id="hebrew-dialog" aria-labelledby="hebrew-heading">
+<form id="hebrew-form">
+<h2 id="hebrew-heading">How should this phrase be spoken?</h2>
+<p id="hebrew-phrase" dir="auto"></p>
+<label for="hebrew-english">English translation or transliteration</label>
+<div class="pronunciation-entry"><input id="hebrew-english" type="text" maxlength="1000" required autocomplete="off" dir="ltr"><button type="button" id="hebrew-sample">Play Sample</button></div>
+<audio id="hebrew-sample-audio" hidden></audio><p id="hebrew-sample-status" class="dialog-note" role="status" aria-live="polite"></p>
+<p class="dialog-note">Remembered in this browser for future recordings.</p>
+<div class="dialog-actions"><button type="button" id="hebrew-cancel" class="quiet">Cancel</button><button type="submit" class="primary">Remember and Continue</button></div>
+</form>
+</dialog>
 <script type="module" src="./src/app.js"></script>
 </body></html>
