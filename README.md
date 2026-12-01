@@ -27,8 +27,9 @@ The browser downloads only the model precision it actually needs.
 2. Drag the handles to rearrange, or focus a handle and use Up/Down. Touch handles
    support dragging vertically. Playback and spoken announcement previews are
    available per row.
-3. Click **Merge and Download**. Where available, select a destination before
-   processing begins. Otherwise the service worker streams a browser download after encoding.
+3. Select several recordings with the checkboxes, then use **New output** or **Move selected** to group them at once. You can also assign recordings using each row’s output selector. Within each output, recordings follow their visible queue order.
+4. **Auto-group under 2 hours** packs recordings efficiently using a best-fit heuristic (not a mathematical guarantee of the fewest groups). Each output card shows source time and estimated total with a 30-second allowance per spoken title. Unknown durations and outputs at or above the budget block generation.
+5. Click **Generate outputs**. For multiple outputs, choose a destination folder where supported; one output uses the save-file picker. Otherwise the service worker streams separate browser downloads (allow multiple downloads if prompted). All titles are synthesized sequentially and their actual durations checked before encoding. An output reaching two hours fails explicitly so you can adjust its group. Completed files remain saved if a later output is cancelled or fails; all queue assignments are preserved.
 
 The source files stay untouched. Output is 44.1 kHz stereo MP3 at 128 kbps, with
 one final lossy encoding pass and no trimming, volume changes or artificial gaps.

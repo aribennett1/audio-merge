@@ -9,7 +9,7 @@ for (const [name, hz, codec] of [['Preparing for Shabbos - Rabbi Shay Schachter.
 }
 const browser = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:[...(process.env.FORCE_WASM ? ['--disable-gpu'] : []),'--autoplay-policy=no-user-gesture-required']});
 const context = await browser.newContext({acceptDownloads:true});
-await context.addInitScript(() => { window.showSaveFilePicker = undefined; });
+await context.addInitScript(() => { window.showSaveFilePicker = undefined; window.showDirectoryPicker = undefined; });
 const page = await context.newPage();
 const monitor=setInterval(async()=>{ console.log('STATUS',await page.locator('#status').innerText().catch(()=>'')); },10000); const errors = [], requests = [], started = Date.now();
 page.on('pageerror', e => errors.push(e.message));
@@ -44,7 +44,7 @@ try {
  const download = await downloadPromise;
  await download.saveAs(`${out}/Combined Shiurim.mp3`);
  await page.waitForFunction(() => document.querySelector('#processing').hidden);
- assert.match(await page.locator('#notice').innerText(),/Download started/); console.log('Initial export verified');
+ assert.match(await page.locator('#notice').innerText(),/sent to browser downloads/); console.log('Initial export verified');
  assert.equal(await page.locator('.row').count(),2);
  const info = JSON.parse(execFileSync('ffprobe',['-v','error','-show_format','-show_streams','-of','json',`${out}/Combined Shiurim.mp3`],{encoding:'utf8'}));
  assert.equal(info.streams[0].codec_name,'mp3'); assert.equal(info.streams[0].sample_rate,'44100'); assert.equal(info.streams[0].channels,2);
@@ -73,6 +73,32 @@ try {
  await page.waitForFunction(()=>document.querySelector('#processing').hidden);
  assert.match(await page.locator('#notice').innerText(),/cancelled/); assert.equal(await page.locator('.row').count(),2);
  console.log('Cancellation verified');
+ // Two independently assigned queues produce distinct, playable outputs.
+ await page.locator('.recording-select').nth(1).check();
+ await page.locator('#new-group').click();
+ assert.equal(await page.locator('.group-select').nth(1).inputValue(),'2');
+ assert.equal(await page.locator('.recording-select:checked').count(),0);
+ assert.equal(await page.locator('.group-card').count(),2);
+ assert.match(await page.locator('.group-card').nth(0).innerText(),/1 recordings/);
+ const batchDownloads = [];
+ const collectDownload = download => batchDownloads.push(download);
+ page.on('download', collectDownload);
+ await page.locator('#merge').click();
+ await page.waitForFunction(()=>document.querySelector('#processing').hidden,null,{timeout:300000});
+ page.off('download', collectDownload);
+ assert.equal(batchDownloads.length,2,await page.locator('#notice').innerText());
+ assert.deepEqual(batchDownloads.map(d=>d.suggestedFilename()),['Combined Shiurim 1.mp3','Combined Shiurim 2.mp3']);
+ for (let i=0;i<batchDownloads.length;i++) {
+  const filename = `${out}/batch-${i}.mp3`; await batchDownloads[i].saveAs(filename);
+  const metadata = JSON.parse(execFileSync('ffprobe',['-v','error','-show_format','-of','json',filename],{encoding:'utf8'}));
+  assert.ok(Number(metadata.format.duration)>3);
+ }
+ assert.deepEqual(await page.evaluate(async()=>Array.fromAsync((await navigator.storage.getDirectory()).keys())),[]);
+ await page.locator('#auto-group').click();
+ assert.equal(await page.locator('.group-card').count(),1);
+ assert.equal(await page.locator('.row').count(),2);
+ console.log('Multiple output downloads, durations, auto-group and cleanup verified');
+
  // Offline use after assets have been cached.
  await context.setOffline(true);
  const offlineDownload=page.waitForEvent('download',{timeout:300000}); await page.locator('#merge').click();
@@ -85,10 +111,9 @@ try {
  assert.equal(await page.locator('#count').innerText(),'0');
  await context.setOffline(false);
  await page.locator('#files').setInputFiles({name:'Broken recording.mp3',mimeType:'audio/mpeg',buffer:Buffer.from('corrupt audio bytes')});
- await page.waitForFunction(()=>!document.querySelector('#merge').disabled);
- await page.locator('#merge').click();
- await page.waitForFunction(()=>document.querySelector('#processing').hidden,null,{timeout:180000});
- assert.match(await page.locator('#notice').innerText(),/Export failed/);
+ await page.waitForFunction(()=>document.querySelector('.duration').textContent === 'Unknown duration');
+ assert.equal(await page.locator('#merge').isDisabled(),true);
+ assert.match(await page.locator('#groups').innerText(),/unavailable/);
  assert.equal(await page.locator('.row').count(),1);
  assert.deepEqual(await page.evaluate(async()=>Array.fromAsync((await navigator.storage.getDirectory()).keys())),[]);
  await page.locator('#clear').click();

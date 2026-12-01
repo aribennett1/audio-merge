@@ -19,7 +19,7 @@ try {
  await page.waitForFunction(()=>!document.querySelector('#merge').disabled);
  await page.locator('#merge').click();
  await page.waitForFunction(()=>document.querySelector('#processing').hidden,null,{timeout:180000});
- assert.match(await page.locator('#notice').innerText(),/^Saved Combined/);
+ assert.match(await page.locator('#notice').innerText(),/outputs saved/);
  const result=await page.evaluate(async()=>{
   const root=await navigator.storage.getDirectory();const files=await Array.fromAsync(root.keys());
   const file=await(await root.getFileHandle('test-destination.mp3')).getFile();

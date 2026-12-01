@@ -1,3 +1,4 @@
+import { groupSummary, packGroups, OUTPUT_LIMIT } from './groups.js';
 import { supportedAudio, moveItem, queueSummary, formatDuration, probeDuration } from './queue.js';
 import { announcementDetails } from './filename-parser.js';
 import { sharedHebrewMappings, phoneticInput, rulesWithMappings } from './pronunciation.js';
@@ -90,6 +91,8 @@ async function resolveHebrew(targets) {
 }
 
 let initializing = !crossOriginIsolated;
+let groups = [1];
+const selected = new Set();
 let items = [], busy = false, cancelled = false, dragged = null, playbackURL = null, playing = null, probeJobs = [], probing = 0;
 function notice(message, error = false) { $('notice').textContent = message; $('notice').classList.toggle('error', error); }
 function progress(message, value) {
@@ -148,17 +151,47 @@ function render() {
     const preview = button('Preview spoken announcement', '♬', () => previewAnnouncement(item));
     preview.disabled ||= !item.details.text;
     const remove = button(`Remove ${item.file.name}`, '×', () => {
-      if (playing === item.id) stopPlayback(); items = items.filter(i => i.id !== item.id); render();
+      if (playing === item.id) stopPlayback(); items = items.filter(i => i.id !== item.id); selected.delete(item.id); render();
     }, 'remove');
-    row.append(handle, info, duration, play, preview, remove); queue.append(row);
+    const select = document.createElement('select'); select.className = 'group-select';
+    select.setAttribute('aria-label', `Output for ${item.file.name}`); select.disabled = busy;
+    for (const group of groups) { const option = document.createElement('option'); option.value = group; option.textContent = `Output ${group}`; select.append(option); }
+    select.value = item.group; select.onchange = () => { item.group = Number(select.value); render(); };
+    const check = document.createElement('input'); check.type = 'checkbox'; check.className = 'recording-select'; check.checked = selected.has(item.id); check.disabled = busy;
+    check.setAttribute('aria-label', `Select ${item.file.name}`); check.dataset.focus = `${item.id}-select`;
+    check.onchange = () => { if (check.checked) selected.add(item.id); else selected.delete(item.id); render(); };
+    row.append(check, handle, info, duration, select, play, preview, remove); queue.append(row);
   });
+  $('groups').replaceChildren();
+  for (const group of groups) {
+    const members = items.filter(i => i.group === group), total = groupSummary(members);
+    const card = document.createElement('div'); card.className = 'group-card';
+    const text = document.createElement('div');
+    text.textContent = `Output ${group} · ${total.count} recordings · ${formatDuration(total.estimated)} estimated`;
+    const detail = document.createElement('small');
+    detail.textContent = total.unknown ? 'Duration pending or unavailable — cannot generate yet' : total.estimated >= OUTPUT_LIMIT ? 'Over the 2-hour budget — move recordings to another output' : `${formatDuration(total.duration)} recordings + title allowance`;
+    if (total.unknown || total.estimated >= OUTPUT_LIMIT) card.classList.add('warning');
+    text.append(detail); card.append(text);
+    if (!members.length && groups.length > 1) card.append(button(`Remove empty output ${group}`, '×', () => { groups = groups.filter(g => g !== group); render(); }));
+    $('groups').append(card);
+  }
+  $('auto-group').disabled = busy || initializing || !items.length || items.some(i => !Number.isFinite(i.duration));
+  $('new-group').disabled = busy || initializing;
+  $('new-group').textContent = selected.size ? `＋ New output with ${selected.size} selected` : '＋ New output';
+  const selectedOutput = $('selected-output').value;
+  $('selected-output').replaceChildren();
+  for (const group of groups) { const option = document.createElement('option'); option.value = group; option.textContent = `Output ${group}`; $('selected-output').append(option); }
+  if (groups.includes(Number(selectedOutput))) $('selected-output').value = selectedOutput;
+  $('selected-output').disabled = busy || !selected.size;
+  $('move-selected').disabled = busy || !selected.size;
+  $('move-selected').textContent = selected.size ? `Move ${selected.size} selected` : 'Move selected';
   const summary = queueSummary(items);
   $('count').textContent = summary.count;
   $('summary').textContent = `${summary.count} recording${summary.count === 1 ? '' : 's'} · ${formatDuration(summary.duration)} total${summary.unknown ? ` · ${summary.unknown} duration${summary.unknown === 1 ? '' : 's'} pending or unavailable` : ''}`;
   $('add').disabled = busy || initializing; $('clear').disabled = busy || !items.length;
-  $('merge').disabled = busy || initializing || !crossOriginIsolated || !items.length || items.some(i => i.pending);
+  $('merge').disabled = busy || initializing || !crossOriginIsolated || !items.length || items.some(i => i.pending || !Number.isFinite(i.duration)) || groups.some(g => groupSummary(items.filter(i => i.group === g)).estimated >= OUTPUT_LIMIT);
   exportSavedMappings();
-  if (focus) [...queue.querySelectorAll('button')].find(el => el.dataset.focus === focus)?.focus();
+  if (focus) [...queue.querySelectorAll('[data-focus]')].find(el => el.dataset.focus === focus)?.focus();
 }
 async function playRecording(item) {
   if (playing === item.id) {
@@ -185,15 +218,21 @@ function addFiles(files) {
   let rejected = 0;
   for (const file of files) {
     if (!supportedAudio(file) || !file.size) { rejected++; continue; }
-    const item = { id: crypto.randomUUID(), file, details: announcementDetails(file.name, localMappings), duration: null, pending: true };
+    const item = { id: crypto.randomUUID(), file, details: announcementDetails(file.name, localMappings), group: groups[groups.length - 1], duration: null, pending: true };
     items.push(item); probeJobs.push(item);
   }
   notice(rejected ? `${rejected} unsupported or empty file${rejected === 1 ? ' was' : 's were'} skipped.` : '');
   render(); pumpMetadata();
 }
+$('new-group').onclick = () => { const group = Math.max(...groups) + 1; groups.push(group); items.forEach(i => { if (selected.has(i.id)) i.group = group; }); selected.clear(); render(); };
+$('move-selected').onclick = () => { const group = Number($('selected-output').value); items.forEach(i => { if (selected.has(i.id)) i.group = group; }); selected.clear(); render(); };
+$('auto-group').onclick = () => {
+  try { const assignments = packGroups(items); items.forEach(i => { i.group = assignments.get(i.id); }); groups = [...new Set(items.map(i => i.group))].sort((a,b) => a-b); notice('Grouped with a 30-second title allowance per recording. Review assignments before generating.'); render(); }
+  catch (error) { notice(error.message, true); }
+};
 $('add').onclick = () => $('files').click();
 $('files').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
-$('clear').onclick = () => { stopPlayback(); items = []; probeJobs = []; notice(''); render(); };
+$('clear').onclick = () => { stopPlayback(); items = []; groups = [1]; selected.clear(); probeJobs = []; notice(''); render(); };
 queue.ondragover = e => { e.preventDefault(); if (!busy && !dragged) queue.classList.add('dragover'); };
 queue.ondragleave = e => { if (!queue.contains(e.relatedTarget)) queue.classList.remove('dragover'); };
 queue.ondrop = e => { e.preventDefault(); queue.classList.remove('dragover'); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); };
@@ -216,9 +255,11 @@ $('cancel').onclick = () => { cancelled = true; $('cancel').disabled = true; pro
 $('merge').onclick = async () => {
   if (busy || !items.length) return;
   const snapshot = items.map(i => ({ ...i }));
+  const outputs = groups.map(group => ({ group, items: snapshot.filter(i => i.group === group) })).filter(o => o.items.length);
   let savePromise;
   // The save picker must be opened synchronously in the click handler.
-  if (window.showSaveFilePicker) savePromise = window.showSaveFilePicker({ suggestedName: 'Combined Shiurim.mp3', types: [{ description: 'MP3 audio', accept: { 'audio/mpeg': ['.mp3'] } }] });
+  if (outputs.length > 1 && window.showDirectoryPicker) savePromise = window.showDirectoryPicker({ mode: 'readwrite' });
+  else if (outputs.length === 1 && window.showSaveFilePicker) savePromise = window.showSaveFilePicker({ suggestedName: 'Combined Shiurim.mp3', types: [{ description: 'MP3 audio', accept: { 'audio/mpeg': ['.mp3'] } }] });
   stopPlayback(); cancelled = false; setBusy(true); notice(''); progress('Preparing compilation');
   try {
     const saveHandle = savePromise ? await savePromise : null;
@@ -237,8 +278,28 @@ $('merge').onclick = async () => {
       if (cancelled) throw new DOMException('Cancelled', 'AbortError');
     }
     speech.dispose();
-    const result = await pipeline.run(snapshot, intros, saveHandle, progress);
-    notice(`${result.saved ? 'Saved' : 'Download started for'} Combined Shiurim.mp3 · ${(result.bytes / 1024 / 1024).toFixed(1)} MB`);
+    const introDurations = [];
+    for (const intro of intros) {
+      const duration = await probeDuration(intro);
+      if (!Number.isFinite(duration)) throw new Error('Could not verify spoken introduction duration.');
+      introDurations.push(duration);
+      if (cancelled) throw new DOMException('Cancelled', 'AbortError');
+    }
+    for (const output of outputs) {
+      const duration = output.items.reduce((sum, item) => sum + item.duration + introDurations[snapshot.indexOf(item)], 0);
+      if (duration >= OUTPUT_LIMIT) throw new Error(`Output ${output.group} exceeds two hours with spoken titles. Move a recording to another output.`);
+    }
+    let completed = 0;
+    for (const output of outputs) {
+      if (cancelled) throw new DOMException('Cancelled', 'AbortError');
+      const filename = outputs.length === 1 ? 'Combined Shiurim.mp3' : `Combined Shiurim ${output.group}.mp3`;
+      const handle = saveHandle?.kind === 'directory' ? await saveHandle.getFileHandle(filename, { create: true }) : saveHandle;
+      if (cancelled) throw new DOMException('Cancelled', 'AbortError');
+      await pipeline.run(output.items, output.items.map(item => intros[snapshot.indexOf(item)]), handle,
+        (message, value) => progress(`Output ${output.group} (${completed + 1}/${outputs.length}) · ${message}`, value), filename);
+      completed++;
+      notice(`${completed} of ${outputs.length} outputs ${saveHandle ? 'saved' : 'sent to browser downloads'}.`);
+    }
   } catch (e) { notice(cancelled || e?.name === 'AbortError' ? 'Export cancelled. Your queue is ready to try again.' : `Export failed: ${(e?.message || String(e))}`, !(cancelled || e?.name === 'AbortError')); }
   finally { speech.dispose(); setBusy(false); }
 };

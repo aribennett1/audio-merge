@@ -10,13 +10,14 @@
 <body>
 <header><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">♫</span> Audio Compilation Builder</a><span class="local-label">LOCAL MEDIA UTILITY</span></header>
 <main>
-<section class="intro"><div><p class="eyebrow">YOUR RECORDINGS. ONE COMPILATION.</p><h1>Bring your shiurim together.</h1><p>Every recording, introduced by name. Ready to listen.</p></div><button id="add" class="primary" disabled>＋ Add Audio Files</button><input id="files" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,.3gp" multiple hidden></section>
+<section class="intro"><div><p class="eyebrow">IMPORT ONCE. BUILD YOUR LISTENING QUEUES.</p><h1>Bring your shiurim together.</h1><p>Arrange shiurim into separate MP3s, each under two hours.</p></div><button id="add" class="primary" disabled>＋ Add Audio Files</button><input id="files" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,.3gp" multiple hidden></section>
 <section class="queue-panel" aria-labelledby="queue-heading">
 <div class="queue-header"><h2 id="queue-heading">Audio queue <span id="count" class="badge">0</span></h2><button id="clear" class="quiet" disabled>Clear queue</button></div>
+<div class="group-toolbar"><button id="auto-group" disabled>Auto-group under 2 hours</button><button id="new-group" disabled>＋ New output</button><label for="selected-output">Move selected to</label><select id="selected-output" disabled></select><button id="move-selected" disabled>Move selected</button><p>Assign each recording below. Auto-group packs efficiently; you can adjust every group.</p></div><div id="groups" aria-live="polite"></div>
 <div id="queue" tabindex="0" aria-label="Audio queue. Drop files here."><div class="empty"><span class="empty-icon" aria-hidden="true">♫</span><h3>Your next compilation starts here</h3><p>Drop audio files into this queue, or choose Add Audio Files.</p><small>MP3 · WAV · M4A · AAC · OGG · FLAC · 3GP</small></div></div>
 <div class="queue-footer"><p id="summary">0 recordings <span>·</span> 0:00 total</p><span class="queue-hint">Drag to arrange · plays in queue order</span></div>
 </section>
-<div class="export-bar"><div><strong>One MP3. Automatically introduced.</strong><p>Spoken title → recording, in the order above.</p></div><button id="merge" class="primary" disabled>Merge and Download <span aria-hidden="true">↓</span></button></div>
+<div class="export-bar"><div><strong>Separate MP3s. Every shiur introduced.</strong><p>Totals include a 30-second allowance per title. Actual lengths are checked before export.</p></div><button id="merge" class="primary" disabled>Generate outputs <span aria-hidden="true">↓</span></button></div>
 <section id="processing" hidden aria-label="Processing"><div class="progress-heading"><p id="status" role="status" aria-live="polite"></p><button id="cancel" class="quiet">Cancel</button></div><progress id="progress"></progress></section>
 <p id="notice" role="status" aria-live="polite"></p>
 <audio id="player" controls hidden></audio>

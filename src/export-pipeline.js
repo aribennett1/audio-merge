@@ -22,7 +22,7 @@ export class ExportPipeline {
   controller = null;
   done = Promise.resolve();
   cancel() { this.controller?.abort(); this.ff?.terminate(); this.ff = null; }
-  async run(items, introductions, saveHandle, progress) {
+  async run(items, introductions, saveHandle, progress, filename = 'Combined Shiurim.mp3') {
     this.controller = new AbortController();
     const signal = this.controller.signal;
     const check = () => signal.throwIfAborted();
@@ -104,7 +104,7 @@ export class ExportPipeline {
         // The service worker streams the disk file and deletes it only after
         // the browser has consumed the response, including cancelled downloads.
         const a = document.createElement('a');
-        a.href = new URL(`__download__/${output}`, base).href;
+        a.href = new URL(`__download__/${output}?filename=${encodeURIComponent(filename)}`, base).href;
         // Content-Disposition in the worker response initiates the download.
         // Setting anchor.download would bypass service-worker interception.
         a.click();

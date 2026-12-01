@@ -37,7 +37,7 @@ self.addEventListener('fetch', event => {
       });
       return new Response(stream, { headers: {
         'Content-Type': 'audio/mpeg', 'Content-Length': String(file.size),
-        'Content-Disposition': 'attachment; filename="Combined Shiurim.mp3"',
+        'Content-Disposition': `attachment; filename="${/^Combined Shiurim(?: \d+)?\.mp3$/.test(url.searchParams.get('filename')) ? url.searchParams.get('filename') : 'Combined Shiurim.mp3'}"`,
         'Cache-Control': 'no-store',
       } });
     })());
